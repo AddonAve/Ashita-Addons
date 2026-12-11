@@ -19,7 +19,7 @@
 * along with Ashita.  If not, see <https://www.gnu.org/licenses/>.
 --]]
 
-addon.name = 'Shortcuts'
+addon.name = 'shortcuts'
 addon.author = 'Created by Byrth, ported by Addon Ave'
 addon.version = '2.903'
 
