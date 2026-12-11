@@ -4,7 +4,7 @@ and Devices, Temenos Matter Diffusion Modules and Apollyon Swirling Vortices, In
 
 The original Windower addon was written by Akaden.
 
-## Commands:
+## Commands
 The /sw command prefix can now be used for all maps. It may still be used in the manner it was previously if the user so desired.
 
 ## Misc. Commands
