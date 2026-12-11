@@ -2,7 +2,7 @@
 
 The original Windower addon was written by Ivaar.
 
-## Features
+# Features
 
 **Auction House**
 - Opens the Auction House menu in supported zones.
@@ -23,7 +23,8 @@ The original Windower addon was written by Ivaar.
 - Opens the incoming or outgoing delivery box in supported Auction House zones.
 - Delivery box commands have a separate cooldown and are blocked while an Auction House action is in progress.
 
-## Commands
+# Commands
+
 | Command | Action |
 | --- | --- |
 | /ah | Open the Auction House menu
