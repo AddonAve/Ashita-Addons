@@ -1,18 +1,8 @@
-# Superwarp for Ashita v4
-
-1. Extract the `superwarp` folder into your Ashita v4 `addons` folder.
-2. Load it with `/addon load superwarp`.
-3. Stand near an unlocked Home Point and enter `/sw hp <destination>` to try a warp. Use `/sw help` for the map command list.
-
-Use a single slash in the Ashita console, chat commands, and macros. Direct aliases such as `/hp`, `/wp`, and `/sg` are supported. Load Superwarp on each local client for `all` or `party` commands. Clients share messages within the same Windows login session. The `/sw display` command toggles the multibox status window.
-
-Settings are stored by Ashita under `config/addons/superwarp`. The supplied profiles seed character settings on first use. The supplied global XML values seed characters without a named profile.
-
-## Command reference
-
 **Superwarp** is a Ashita v4 addon that allows text commands to teleport using Homepoints, Waypoints, Proto-Waypoints, Survival Guides, Escha Portals
 and Reisenjima Ingresses, Voidwatch and Unity NPCs, Abyssea Confluxes, Runic Portals, Odyssey Confluxes and Translocators, and Sortie Gadgets, Bitzers,
 and Devices, Temenos Matter Diffusion Modules and Apollyon Swirling Vortices, Incursion Rusted Transmitters, Walk Of Echoes Confluxes.
+
+The original Windower addon was written by Akaden.
 
 ## Commands:
 The /sw command prefix can now be used for all maps. It may still be used in the manner it was previously if the user so desired.
