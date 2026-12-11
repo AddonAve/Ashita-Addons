@@ -20,7 +20,7 @@
 * along with Ashita.  If not, see <https://www.gnu.org/licenses/>.
 --]]
 
-addon.name = 'AuctionHelper'
+addon.name = 'auctionhelper'
 addon.author = 'Created by Ivaar, modified and ported by Addon Ave'
 addon.version = '1.0.0'
 
