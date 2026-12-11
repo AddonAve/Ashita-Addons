@@ -1,0 +1,8 @@
+**Job Change** is an Ashita addon that allows command line job change as long as you're within 6 yalms of a Job Change NPC. 
+
+## Commands
+
+- /jc main <job> - Change main job
+- /jc sub <job> - Change sub job
+- /jc main/sub - Change main and sub at the same time
+- /jc reset (Resets JA's by changing your sub job off and back)
