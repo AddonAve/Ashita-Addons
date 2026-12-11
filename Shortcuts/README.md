@@ -1,4 +1,4 @@
-**Shortcuts** is an Ashita addon that turns abbreviated spells, abilities, and targets into full Final Fantasy XI commands.
+**Shortcuts** is an Ashita addon that turns abbreviated spells, abilities, and targets into commands.
 
 The original Windower addon was written by Byrth.
 
