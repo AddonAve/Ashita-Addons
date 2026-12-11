@@ -19,4 +19,4 @@ The original Windower addon was written by Byrth.
 **Built-In and Custom Aliases**
 
 - Includes shortcuts for Cure, Raise, Regen, Protectra, Shellra, Utsusemi, teleports, and more.
-- Stores aliases in `\data\aliases.xml`. Edit that file to customize aliases, then reload the addon to apply the changes.
+- Stores aliases in `data\aliases.xml`. Edit that file to customize aliases, then reload the addon to apply the changes.
