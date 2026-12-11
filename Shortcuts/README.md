@@ -2,7 +2,7 @@
 
 The original Windower addon was written by Byrth.
 
-## Features
+# Features
 
 **Simplified Action Commands**
 
