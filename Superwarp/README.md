@@ -4,10 +4,12 @@ and Devices, Temenos Matter Diffusion Modules and Apollyon Swirling Vortices, In
 
 The original Windower addon was written by Akaden.
 
-## Commands
+# Commands
+
 The /sw command prefix can now be used for all maps. It may still be used in the manner it was previously if the user so desired.
 
-## Misc. Commands
+# Misc. Commands
+
 | Command | Action |
 | --- | --- |
 | /sw debug  | Toggles debug mode which displays debug messages in the log. If debug mode was off, will display the debug logs of the last warp command as well.   |
@@ -19,12 +21,14 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 | /sw cancel [all/party]  | Cancels the current in-progress warp.   |
 | /sw reset [all/party]  | Resets client menu lock. This should be exceedingly rare, but it's here in case it's needed.   |
 
-## New!
+# New!
+
 | Command | Action |
 | --- | --- |
 | /sw [a/p]  One command to rule them all. Passes the appropriate command for the circumstance. Some users might consider a hotkey for this, like alt + S to pass the smartcommand with no typing and no macro and  ctrl + alt + S to pass the smartcommand to all party members (sw p) . "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 
-## Homepoint Commands
+# Homepoint Commands
+
 | Command | Action |
 | --- | --- |
 | /[sw] hp [warp] [all/party] zone_name [homepoint_number]  | Warp to a specified homepoint. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck). This, otherwise, works just like the homepoint addon, with additional shortcuts such as "entrance" (or simpler "e"), "auction" (or simpler "ah") or "mog" (or simpler "mh"). If the homepoint_number is omitted, the first homepoint will be chosen (from the mapping). |
@@ -32,7 +36,8 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 | /[sw] hp [all/party] missing [max]  | List out which destinations are still locked. The optional max parameter is a maximum number of lines to display. Default: all. |
 |alt cmd: ho |
 
-## Waypoint Commands
+# Waypoint Commands
+
 | Command | Action |
 | --- | --- |
 | /[sw] wp [warp] [all/party] zone_name [waypoint_number]  | Warp to a specified waypoint. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck). This, otherwise, works just like the homepoint addon, with additional shortcuts such as "fs" (for Frontier Station), "auction" (or simpler "ah") or "mog" (or simpler "mh"). If the waypoint_number is omitted, the first waypoint will be chosen (from the mapping). |
@@ -42,14 +47,16 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 |alt wp cmd: wa |
 |alt pwp cmd: pw |
 
-## Survival Guide Commands
+# Survival Guide Commands
+
 | Command | Action |
 | --- | --- |
 | /[sw] sg [warp] [all/party] zone_name  | Warp to a specified waypoint. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] sg [all/party] missing [max]  | List out which destinations are still locked. The optional max parameter is a maximum number of lines to display. Default: all. |
 |alt cmd: sur |
 
-## Escha Commands
+# Escha Commands
+
 | Command | Action |
 | --- | --- |
 | /[sw] ew [warp] [all/party] portal_number  | Warp to a specified portal in Escha/Reis zones. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
@@ -60,14 +67,16 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 | /[sw] ew [all/party] missing [max]  | List out which destinations are still locked. The optional max parameter is a maximum number of lines to display. Default: all. Note: this can only be done inside a zone, and only for the zone you are currently in. |
 |alt cmds: es / ea |
 
-## Unity Commands
+# Unity Commands
+
 | Command | Action |
 | --- | --- |
 | /[sw] un [warp] [all/party] zone_name  | Warp to a specified zone or the correct zone for a specified Unity NM. If an NM is specified, superwarp will display the coordinates for the spawn NPCs. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] un [all/party] missing [max]  | List out which destinations are still locked. The optional max parameter is a maximum number of lines to display. Default: all. |
 |alt cmd: uy |
 
-## Abyssea Commands
+# Abyssea Commands
+
 | Command | Action |
 | --- | --- |
 | /[sw] ab [warp] [all/party] zone_name_or_conflux  | Warp to a specified abyssea entry zone or conflux number. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
@@ -76,7 +85,8 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 | /[sw] ab [all/party] missing [max]  | List out which destinations are still locked. The optional max parameter is a maximum number of lines to display. Default: all. Note: this can only be done inside a zone, and only for the zone you are currently in. |
 |alt cmd: aa |
 
-## Runic Portal Commands
+# Runic Portal Commands
+
 | Command | Action |
 | --- | --- |
 | /[sw] po [warp] [all/party] staging_point  | Warp to a specified assault staging point. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
@@ -85,14 +95,16 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 | /[sw] po [all/party] missing [max]  | List out which destinations are still locked. The optional max parameter is a maximum number of lines to display. Default: all. |
 |alt cmd: ps |
 
-## Voidwatch Commands
+# Voidwatch Commands
+
 | Command | Action |
 | --- | --- |
 | /[sw] vw [warp] [all/party] zone_name  | Warp to a specified zone through the Voidwatcher NPC. Note that you cannot warp to the past from the present (or vice versa). "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] vw [all/party] missing [max]  | List out which destinations are still locked. The optional max parameter is a maximum number of lines to display. Default: all. |
 |alt cmds: vo |
 
-## Sortie
+# Sortie
+
 | Command | Action |
 | --- | --- |
 | /[sw] so [warp] [all/party] s/a/b/c/d OR 0/1/2/3/4 | Warp to a specified device by number. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
@@ -101,7 +113,8 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 | /[sw] so [all/party] hard | Set Aminon difficulty to hard (deepest dark) and enter his chamber. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck). |
 |alt cmd: se |
 
-## Odyssey
+# Odyssey
+
 | Command | Action |
 | --- | --- |
 |/[sw] od [warp] [all/party] 1/2/3 | Warp to a specified translocator by number. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
@@ -109,7 +122,8 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 |/[sw] od [all/party] exit | Exit the Odyssey zone. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |alt cmd: oy |
 
-## Limbus
+# Limbus
+
 | Command | Action |
 | --- | --- |
 |/[sw] li [warp] [all/party] nw1/sw2/ne3/se4 | Warp to any specified tower/floor by letters&number. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
@@ -121,21 +135,24 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 |/[sw] li [all/party] exit | Exit the Apollyon zone. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |alt cmds: te / ap |
 
-## Campaign (New!)
+# Campaign (New!)
+
 | Command | Action |
 | --- | --- |
 |/[sw] ca [warp] [all/party] | warp to a designated [S] zone via a Campaign Arbiter in a [S] city. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |/[sw] ca [all/party] return | return to your [S] home nation. via any [S] 2 initial field NPC i.e. Amaliya, C.A. . "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |alt cmd: cn |
 
-## Incursion (New!)
+# Incursion (New!)
+
 | Command | Action |
 | --- | --- |
 |/[sw] in [warp] [all/party] [part of boss name] | warp to a designated boss chamber inside Incursion. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |/[sw] in missing| Check which destinations you lack, incase you wanted to do it; I wrote it so i'm putting it in here. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |alt cmd: inc |
 
-## Walk Of Echoes (New!)
+# Walk Of Echoes (New!)
+
 | Command | Action |
 | --- | --- |
 |/[sw] woe [all/party] zone| Zone into or out of the Walk Of Echoes zone. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
@@ -143,12 +160,13 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 |/[sw] woe [all/party] exit | Exit a battlefield inside Walk Of Echoes. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |alt cmd: we |
 
-## Mog Garden (New!)
+# Mog Garden (New!)
+
 | Command | Action |
 | --- | --- |
 |/[sw] mg [all/party] zone | Enter Mog Garden from Eastern/Western Adoulin or Mog Dinghy in a Port zone or exit Mog Garden from Mog Dinghy. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 
-## Destinations and settings
+# Destinations and settings
 
 Destination matching ignores spaces and punctuation. If you omit a Home Point or Waypoint number, Superwarp uses the map's default. You can add `favorites` and `shortcuts` to the returned table in your character's Ashita settings file.
 
@@ -166,19 +184,17 @@ Set `enable_same_zone_teleport = false` to use zoning on supported maps even whe
 
 Set `stop_autorun_before_warp = false` to keep autorun enabled. The `command_before_warp` and `command_on_arrival` settings accept Ashita commands, with the latter using `command_delay_on_arrival` in seconds.
 
-## Special thanks
+# Special thanks
+
 Thanks to Ivaar and Thorny for their work on figuring out the waypoint currency data packs. Without them the waypoint system wouldn't function properly at all.
-
 Thanks to Kenshi for helping collect data about same-zone warp coordinates accurately.
-
 Thanks to Ivaar for also helping with the elvorseal state and receive packets, data for unlocked homepoints, waypoints and survival guides, and for helping with the client menu-lock reset functions.
-
 Thanks to Lili for researching a better fuzzy matching logic.
-
 Thanks to Staticvoid for researching and implementing the Sortie, Odyssey, Temenos, Apollyon and Campaign warp systems.
 
-## Updates
-## v0.96.0
+# Updates
+
+# v0.96.0
 - **Feature**: Homepoints now uses same-zone teleporting feature.
 - **Feature**: Homepoints now check enabled expansion content before warping. Before, if you warped to a zone that came in an expansion that is not enabled or installed, the character would get stuck until the expansion was enabled and installed.
 - **Feature**: All warp systems check the currency required to teleport before teleporting. 
@@ -201,13 +217,13 @@ Thanks to Staticvoid for researching and implementing the Sortie, Odyssey, Temen
 - **Improvement**: Client menu locks should be far less frequent (they were quite infrequent before, but it should be less frequent still). If the warp somehow manages to stall, don't talk to the NPC manually. Instead do `/sw reset` to reset the menu lock before reattempting.
 - **Improvement**: Menu ID and NPC IDs are validated when a new menu packet arrives. Odd out-of order things happen sometimes, this aims to prevent issues. 
 
-## v0.96.1
+# v0.96.1
 - **Feature**: Escha and Abyssea systems now have an Exit subcommand.
 - **Feature**: Added ability to disable autorun and /follow before starting a warp or using a sub command
 - **Feature**: Added ability to run a windower command before starting a warp or using a sub command as well as at arrival time. A delay option is also in place for timing the arrival command.
 - **Resolved**: Outdoor Adoulin areas send the correct final menu packet when warping between waypoints in the same zone. No change in anything noticable, but it's nice to be exactly correct.
 
-## v0.96.2
+# v0.96.2
 - **Resolved**: Exiting Abyssea should work again.
 - **Feature**: Added option to target warp NPC before initiating. 
 - **Feature**: Added option to simulate client lock during a warp. This will prevent your character from moving until the warp is complete. /sw reset will also clear this state.
@@ -215,42 +231,42 @@ Thanks to Staticvoid for researching and implementing the Sortie, Odyssey, Temen
 - **Resolved**: Sub commands will now retry if the npc hasn't loaded yet or isn't near, like warp systems.
 - **Resolved**: Survival guides under thrifty transit now work with the menu id validation
 
-## v0.96.3
+# v0.96.3
 - **Resolved**: Removed option to warp to locations you have not unlocked yet as the July update broke this functionality for good. 
 
-## v0.97
+# v0.97
 - **Feature**: Added runic portals ("po")
 - **Improvement**: New option to send to all characters in an order mode (me-first, me-last, or just alphabetical)
 - **Feature**: New option to send to just party members. Other key words that work: party, p, @party. Uses above order mode too.
 - **Improvement**: Separated sendall logic into a copyable library. Enjoy!
 - **Improvement**: Added fuzzy logic from Lili. Thanks!
 
-## v0.97.1
+# v0.97.1
 - **Feature**: Added command to detect destinations that have yet to be unlocked.
 
-## v0.97.2
+# v0.97.2
 - **Feature**: Added setting to direct log messages to console instead, or turn off entirely.
 
-## v0.97.3
+# v0.97.3
 - **Resolved**: Homepoint indices for Ru'lude and Qufim have been updated (changed after update).
 
-## v0.97.4
+# v0.97.4
 - **Resolved**: Fixed issue warping with voidwatch
 - **Improvement**: Documented voidwatch commands (oops!)
 
-## v0.98
+# v0.98
 - **Resolved**: Several bug fixes.
 
-## v0.99
+# v0.99
 - **Feature**: Sortie warp system added.
 
-## v1.0
+# v1.0
 - **Feature**: Odyssey warp system added.
 - **Resolved**: Sortie: Resolved lock-up when warping to or from Aminon. Be sure to set your destination before warping to Aminon. superwarp will cancel the warp and warn the user if it is not set.
 - **Resolved**: Sortie: Fix for sometimes being immediately warped out from a boss room.
 - **Improvement**: Sortie: More consistent handling of origination gadget.
 
-## v1.0.1
+# v1.0.1
 - **Feature**: Sortie: Added repop, Aminon normal, Aminon hard commands.
 - **Resolved**: Sortie: Fixed a bug that could cause the casket to spawn next to Bitzer #D instead of entrance of sector H.
 - **Improvement**: Sortie: Added chatlog display for warps done with the port, normal and hard commands.
@@ -259,20 +275,20 @@ Thanks to Staticvoid for researching and implementing the Sortie, Odyssey, Temen
 - **Improvement**: Odyssey: Added chatlog display for warps done with the port command.
 - **Improvement**: Added map labels to increase readability when using the /sw help command in-game.
 
-## v1.0.2
+# v1.0.2
 - **Resolved**: Sortie: fixed menu structure for update
 
-## v1.0.3
+# v1.0.3
 - **Resolved**: Limbus: Some NPC targets are not updated correctly in packets, resolve issue teleporting.
 - **Resolved**: Sortie: fixed menu structure (again)
 
-## v1.0.4
+# v1.0.4
 - **Feature**: Campaign warp system added.
 - **Resolved**: A bug that could occur with higher send_all_delay setting where one or more characters would fail to warp.
 - **Improvement**: Help text readability.
 - **Improvement**: Added shortcut in apollyon for entrance.
 
-## v1.1
+# v1.1
 - **Feature**: All commands for all maps can now be dispatched with 'sw'.
 - **Feature**: Introducing The superwarp. A new general command that uses logic to become the appropriate command based on the circumstances. Give it a spin.
 - **Feature**: The 'next' and 'random' commands for the Limbus map now have the ability to track the chests you open and will always send you to the 4th-to-last chest you opened in sequence irrespective of repeat opens. If you received 5k from a chest and wish to try the same chest again, the tracking will ignore the repeat open. Multiboxers will wish to rotate regardless since opening different chests with different characters is a headache.
@@ -291,7 +307,7 @@ Thanks to Staticvoid for researching and implementing the Sortie, Odyssey, Temen
 - **Resolved**: An issue that could cause the user to freeze or crash when touching a warp device, accidentally or otherwise, while superwarp was active.
 - **Resolved**: Minor bugs.
 
-## v1.1.1+ (Post-Release Additions)
+# v1.1.1+ (Post-Release Additions)
 - **Feature**: Waypoints now accept partially typed destination names for all locations, not just the zone names. Go ahead and type /sw mumm  to go to Mummers' Coalition  or /sw pion  to go to Pioneers' Coalition etc. superwarp will now know what you meant :D
 - **Feature**: Mog Garden added! (/mg zone) when near the Mog Garden entrance NPC in Eastern or Western Adoulin or a Mog Dinghy in a port zone; Exit your Mog Garden with the same command near the Mog Dinghy inside. (/sw in place of /mg zone )
 - **Feature**: A command has been added to toggle the default homepoint for popular zones between 'Legacy' and 'New', /sw default.
