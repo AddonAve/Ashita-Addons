@@ -19,7 +19,7 @@
 * along with Ashita.  If not, see <https://www.gnu.org/licenses/>.
 --]]
 
-addon.name = 'Superwarp'
+addon.name = 'superwarp'
 addon.author = 'Created by Akaden, ported by Addon Ave'
 addon.version = '1.1.3'
 
