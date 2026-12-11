@@ -19,7 +19,7 @@
 * along with Ashita.  If not, see <https://www.gnu.org/licenses/>.
 --]]
 
-addon.name = 'JobChange'
+addon.name = 'jobchange'
 addon.author = 'Sammeh, modified and ported by Addon Ave'
 addon.version = '1.0.6'
 
