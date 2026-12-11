@@ -2,7 +2,8 @@
 
 The original Windower addon was written by Sammeh.
 
-## Commands
+# Commands
+
 | Command | Action |
 | --- | --- |
 | /jc main <job> | Change main job
