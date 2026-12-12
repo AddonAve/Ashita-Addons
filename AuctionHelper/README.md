@@ -26,7 +26,7 @@ The original Windower addon was written by Ivaar.
 # Commands
 
 | Command | Action |
-| - | - |
+| ---- | ---- |
 | /ah | Open the Auction House menu
 | /ah buy <item> <single|stack> <price> |  Place a bid
 | /ah sell <item> <single|stack> <price> |  List an item or stack for sale
