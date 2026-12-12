@@ -1,7 +1,5 @@
 local actionhandlers = {};
 
-
-
 actionhandlers.parse_action_packet = function(act)
     if not Self then
         Self = GetPlayerEntity()
@@ -403,10 +401,20 @@ actionhandlers.parse_action_packet = function(act)
                 local targ = gActionHandlers.AssembleTargets(act.actor, v.target, act.category, m.add_effect_message, m.has_add_effect)
                 local col = res_actmsg[m.add_effect_message].color
                 local color = gActionHandlers.ColorFilt(col, v.target[1].server_id == Self.ServerId)
-                if m.add_effect_message > 287 and m.add_effect_message < 303 then m.simp_add_name = UTF8toSJIS:UTF8_to_SJIS_str_cnv(skillchain_arr[gProfileSettings.lang.msg_text][m.add_effect_message-287])
-                elseif m.add_effect_message > 384 and m.add_effect_message < 399 then m.simp_add_name = UTF8toSJIS:UTF8_to_SJIS_str_cnv(skillchain_arr[gProfileSettings.lang.msg_text][m.add_effect_message-384])
-                elseif m.add_effect_message > 766 and m.add_effect_message < 769 then m.simp_add_name = UTF8toSJIS:UTF8_to_SJIS_str_cnv(skillchain_arr[gProfileSettings.lang.msg_text][m.add_effect_message-752])
-                elseif m.add_effect_message > 768 and m.add_effect_message < 771 then m.simp_add_name = UTF8toSJIS:UTF8_to_SJIS_str_cnv(skillchain_arr[gProfileSettings.lang.msg_text][m.add_effect_message-754])
+                local id = m.add_effect_message
+                local index
+                if id >= 288 and id <= 301 then index = id - 287
+                elseif id >= 385 and id <= 398 then index = id - 384
+                elseif id == 767 or id == 768 then index = id - 752
+                elseif id == 769 or id == 770 then index = id - 754
+                end
+                if index or id == 302 then
+                    local label = index and skillchain_arr.en[index] or 'Cosmic Elucidation:'
+                    if gProfileSettings.lang.msg_text == 'jp' then
+                        local jp = index and skillchain_arr.jp[index] or '花鳥風月:'
+                        label = UTF8toSJIS:UTF8_to_SJIS_str_cnv(jp) or label
+                    end
+                    m.simp_add_name = label
                 elseif m.add_effect_message == 603 then m.simp_add_name = 'AE: TH'
                 elseif m.add_effect_message == 605 then m.simp_add_name = 'AE: Death'
                 elseif m.add_effect_message == 776 then m.simp_add_name = 'AE: Chainbound'
