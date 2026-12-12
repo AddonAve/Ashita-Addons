@@ -17,4 +17,4 @@
 
 # v0.1.3
 - Fixed the job filter error caused by the JobChange addon.
-
+- Fixed `actionhandlers` to display skillchain names and damage correctly.
