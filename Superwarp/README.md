@@ -11,7 +11,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Misc. Commands
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /sw debug  | Toggles debug mode which displays debug messages in the log. If debug mode was off, will display the debug logs of the last warp command as well.   |
 | /sw missing | Displays the destinations the user is missing from the warp system nearest you where applicable. |
 |(New!) /sw default / hpdefault | Toggles default homepoint destinations between Legacy and New. |
@@ -24,13 +24,13 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # New!
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /sw [a/p]  One command to rule them all. Passes the appropriate command for the circumstance. Some users might consider a hotkey for this, like alt + S to pass the smartcommand with no typing and no macro and  ctrl + alt + S to pass the smartcommand to all party members (sw p) . "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 
 # Homepoint Commands
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /[sw] hp [warp] [all/party] zone_name [homepoint_number]  | Warp to a specified homepoint. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck). This, otherwise, works just like the homepoint addon, with additional shortcuts such as "entrance" (or simpler "e"), "auction" (or simpler "ah") or "mog" (or simpler "mh"). If the homepoint_number is omitted, the first homepoint will be chosen (from the mapping). |
 | /[sw] hp [all/party] set  | Set the nearest homepoint as your home point. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck). |
 | /[sw] hp [all/party] missing [max]  | List out which destinations are still locked. The optional max parameter is a maximum number of lines to display. Default: all. |
@@ -39,7 +39,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Waypoint Commands
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /[sw] wp [warp] [all/party] zone_name [waypoint_number]  | Warp to a specified waypoint. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck). This, otherwise, works just like the homepoint addon, with additional shortcuts such as "fs" (for Frontier Station), "auction" (or simpler "ah") or "mog" (or simpler "mh"). If the waypoint_number is omitted, the first waypoint will be chosen (from the mapping). |
 | /[sw] pwp [warp] [all/party] zone_name  | Warp to a specified proto-waypoint. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck). |
 | /[sw] wp [all/party] missing [max]  | List out which destinations are still locked. The optional max parameter is a maximum number of lines to display. Default: all. |
@@ -50,7 +50,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Survival Guide Commands
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /[sw] sg [warp] [all/party] zone_name  | Warp to a specified waypoint. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] sg [all/party] missing [max]  | List out which destinations are still locked. The optional max parameter is a maximum number of lines to display. Default: all. |
 |alt cmd: sur |
@@ -58,7 +58,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Escha Commands
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /[sw] ew [warp] [all/party] portal_number  | Warp to a specified portal in Escha/Reis zones. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] ew [all/party] enter  | Enters the Escha/Reis zones from the NPC in Qufim/Misareaux/Crags. "sw" is optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] ew [all/party] domain  | Aquires Elvorseal if it is available and your character does not already have it, then teleports to the area where the Domain Invasion dragon will apper.  |
@@ -70,7 +70,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Unity Commands
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /[sw] un [warp] [all/party] zone_name  | Warp to a specified zone or the correct zone for a specified Unity NM. If an NM is specified, superwarp will display the coordinates for the spawn NPCs. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] un [all/party] missing [max]  | List out which destinations are still locked. The optional max parameter is a maximum number of lines to display. Default: all. |
 |alt cmd: uy |
@@ -78,7 +78,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Abyssea Commands
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /[sw] ab [warp] [all/party] zone_name_or_conflux  | Warp to a specified abyssea entry zone or conflux number. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] ab [all/party] enter  | Enter the abyssea zone when next to a cavernous maw. "sw" is optional, and does nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] ab [all/party] exit  | Leave the abyssea zone when next to a cavernous maw. "sw" is optional, and does nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
@@ -88,7 +88,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Runic Portal Commands
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /[sw] po [warp] [all/party] staging_point  | Warp to a specified assault staging point. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] po [all/party] assault  | Be taken to your current assault mission staging point. "sw" is optional, and does nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] po [all/party] return  | Leave the assault staging area and return to Whitegate. "sw" is optional, and does nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
@@ -98,7 +98,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Voidwatch Commands
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /[sw] vw [warp] [all/party] zone_name  | Warp to a specified zone through the Voidwatcher NPC. Note that you cannot warp to the past from the present (or vice versa). "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] vw [all/party] missing [max]  | List out which destinations are still locked. The optional max parameter is a maximum number of lines to display. Default: all. |
 |alt cmds: vo |
@@ -106,7 +106,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Sortie
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /[sw] so [warp] [all/party] s/a/b/c/d OR 0/1/2/3/4 | Warp to a specified device by number. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).  |
 | /[sw] so [all/party] port | Warp via the nearby gadget or bitzer. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck). |
 | /[sw] so [all/party] normal | Set Aminon difficulty to normal and enter his chamber. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck). |
@@ -116,7 +116,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Odyssey
 
 | Command | Action |
-| --- | --- |
+| - | - |
 |/[sw] od [warp] [all/party] 1/2/3 | Warp to a specified translocator by number. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |/[sw] od [all/party] port | Warp to the other side of the Veridical Conflux "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |/[sw] od [all/party] exit | Exit the Odyssey zone. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
@@ -125,7 +125,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Limbus
 
 | Command | Action |
-| --- | --- |
+| - | - |
 |/[sw] li [warp] [all/party] nw1/sw2/ne3/se4 | Warp to any specified tower/floor by letters&number. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |/[sw] li [all/party] port | Warp to the next floor irrespective of data or if on last floor will warp the user to the entrance, from the entrance specify a letter&number to start a new tower or use the next or random command. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |/[sw] li [all/party] back | Warp to the previous floor irrespective of data or if on first floor will warp the user to the entrance, from the entrance specify a letter&number to start a new tower or use the next or random command. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
@@ -138,7 +138,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Campaign (New!)
 
 | Command | Action |
-| --- | --- |
+| - | - |
 |/[sw] ca [warp] [all/party] | warp to a designated [S] zone via a Campaign Arbiter in a [S] city. "sw" and "warp" are optional, and do nothing different. It's for those that require it because they've been trained to already. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |/[sw] ca [all/party] return | return to your [S] home nation. via any [S] 2 initial field NPC i.e. Amaliya, C.A. . "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |alt cmd: cn |
@@ -146,7 +146,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Incursion (New!)
 
 | Command | Action |
-| --- | --- |
+| - | - |
 |/[sw] in [warp] [all/party] [part of boss name] | warp to a designated boss chamber inside Incursion. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |/[sw] in missing| Check which destinations you lack, incase you wanted to do it; I wrote it so i'm putting it in here. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |alt cmd: inc |
@@ -154,7 +154,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Walk Of Echoes (New!)
 
 | Command | Action |
-| --- | --- |
+| - | - |
 |/[sw] woe [all/party] zone| Zone into or out of the Walk Of Echoes zone. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |/[sw] woe [all/party] enter | Enter a battlefield you are standing within 6 yalms of while inside Walk Of Echoes. (There is no point at which more than one conflux is <= 6 yalms.) "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 |/[sw] woe [all/party] exit | Exit a battlefield inside Walk Of Echoes. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
@@ -163,7 +163,7 @@ The /sw command prefix can now be used for all maps. It may still be used in the
 # Mog Garden (New!)
 
 | Command | Action |
-| --- | --- |
+| - | - |
 |/[sw] mg [all/party] zone | Enter Mog Garden from Eastern/Western Adoulin or Mog Dinghy in a Port zone or exit Mog Garden from Mog Dinghy. "all" and "party" will send an ipc message to all local instances (or specific local party members) with a delay (otherwise it will get stuck).
 
 # Destinations and settings
