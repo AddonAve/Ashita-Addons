@@ -25,6 +25,8 @@ The original Windower addon was written by Ivaar.
 
 # Commands
 
+List commands: /ah help
+
 | Command | Action |
 | - | - |
 | /ah | Open the Auction House menu
