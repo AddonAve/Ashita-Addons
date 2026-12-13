@@ -1,5 +1,7 @@
 **Simple Log** is an Ashita addon for combat and message log parsing.
 
+The original Windower addon was written by Byrth.
+
 # Features
 
 - Custom chat messages
@@ -11,7 +13,9 @@
 
 # Commands
 
-- /simplelog or /slog - Calls the configuration menu
+| Command | Action |
+| - | - |
+| /simplelog or /slog | Calls the configuration menu
 
 # Updates
 
