@@ -19,7 +19,7 @@
 * along with Ashita.  If not, see <https://www.gnu.org/licenses/>.
 --]]
 
-addon.name      = 'simplelog';
+addon.name      = 'Simplelog';
 addon.author    = 'Created by Byrth, Ported by Spiken, modified by Addon Ave';
 addon.version   = '0.1.3';
 
