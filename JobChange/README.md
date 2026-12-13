@@ -4,6 +4,8 @@ The original Windower addon was written by Sammeh.
 
 # Commands
 
+List commands: /jc help
+
 | Command | Action |
 | - | - |
 | /jc main <job> | Change main job
