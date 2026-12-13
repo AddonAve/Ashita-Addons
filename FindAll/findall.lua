@@ -19,7 +19,7 @@
 * along with Ashita.  If not, see <https://www.gnu.org/licenses/>.
 --]]
 
-addon.name = 'findall'
+addon.name = 'FindAll'
 addon.version = '1.0.0'
 addon.author = 'Zohno, ported by Addon Ave'
 
