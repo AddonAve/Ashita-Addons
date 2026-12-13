@@ -378,15 +378,15 @@ local r=lookup(id,key)
 if r then
 local short=r[1]:lower():find(q,1,true)
 if short or r[2]:lower():find(q,1,true) then
-	found=true
-	total=total+count
-	local item=highlight(r[1],q)
-	if not short then item=item..' ['..highlight(r[2],q)..']' end
-	lines[#lines+1]=chat.color2(3,n..'/'..b..':')..' '..item..
-		(count>1 and ' '..chat.color2(3,'('..count..')') or '')
-	if export then
-		csv[#csv+1]=('"%s";"%s";"%s";"%d"'):format(n,b,r[1]:gsub('"','""'),count)
-	end
+found=true
+total=total+count
+local item=highlight(r[1],q)
+if not short then item=item..' ['..highlight(r[2],q)..']' end
+lines[#lines+1]=chat.color2(3,n..'/'..b..':')..' '..item..
+(count>1 and ' '..chat.color2(3,'('..count..')') or '')
+if export then
+csv[#csv+1]=('"%s";"%s";"%s";"%d"'):format(n,b,r[1]:gsub('"','""'),count)
+end
 end
 end
 end
@@ -486,10 +486,6 @@ imgui.PushStyleColor(ImGuiCol_TitleBgCollapsed, title_color)
 imgui.PushStyleColor(ImGuiCol_ResizeGrip, title_color)
 imgui.PushStyleColor(ImGuiCol_ScrollbarGrab, title_color)
 
--- Help panel collapse
--- ImGui supplies the title-bar collapse control and reports the collapsed body.
--- Help panel close
--- Passing the open flag supplies the title-bar close control.
 local expanded = imgui.Begin('FindAll Commands###findall_help', open, ImGuiWindowFlags_NoSavedSettings)
 local x, y = imgui.GetWindowPos()
 local width, height = imgui.GetWindowSize()
