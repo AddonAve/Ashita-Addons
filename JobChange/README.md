@@ -8,7 +8,7 @@ List commands: /jc help
 
 | Command | Action |
 | - | - |
-| /jc main <job> | Change main job
-| /jc sub <job> | Change sub job
-| /jc main/sub | Change main and sub at the same time
-| /jc reset | (Resets JA's by switching sub jobs)
+/jc main <job> - Change main job
+/jc sub <job> - Change sub job
+/jc main/sub - Change main and sub at the same time
+/jc reset - (Resets JA's by switching sub jobs)
