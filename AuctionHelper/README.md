@@ -30,11 +30,11 @@ List commands: /ah help
 | Command | Action |
 | - | - |
 | /ah | Open the Auction House menu |
-| /ah buy (item) (single|stack) (price) |  Place a bid |
-| /ah sell (item) (single|stack) (price) |  List an item or stack for sale |
+| /ah buy (item) [single/stack] (price) |  Place a bid |
+| /ah sell (item) [single/stack] (price) |  List an item or stack for sale |
 | /ah clear sold |  Clear sold and unsold entries from the sales list |
-| /ah [show|hide] |  Show or hide the auction list HUD |
-| /ah [show|hide] (timer|date|price|empty|slot) |  Show or hide a HUD field |
+| /ah [show/hide] | Show or hide the auction list HUD |
+| /ah [show/hide] [timer/date/price/empty/slot] |  Show or hide a HUD field |
 | /ah save |  Save the HUD settings across characters |
 | /inbox |  Open the incoming delivery box |
 | /outbox |  Open the outgoing delivery box |
