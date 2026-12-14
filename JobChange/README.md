@@ -6,7 +6,7 @@ The original Windower addon was written by Sammeh.
 
 List commands: /jc help
 
-| Command | Action |
+| Commands |
 | - | - |
 /jc main <job> - Change main job
 /jc sub <job> - Change sub job
