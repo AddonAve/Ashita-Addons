@@ -19,7 +19,7 @@
 * along with Ashita.  If not, see <https://www.gnu.org/licenses/>.
 --]]
 
-addon.name = 'FindAll'
+addon.name = 'findall'
 addon.version = '1.0.0'
 addon.author = 'Zohno, ported by Addon Ave'
 
@@ -422,15 +422,15 @@ local helpOpacity = 50
 local restore_help_geometry, help_geometry_dirty, expanded_help_height
 local rows = {
 {'/findall', 'Refresh inventories for all characters'},
-{'/findall <item>', 'Search all saved characters for an item'},
-{'/find <item>', 'Search the current character'},
-{'/findall :<name>', 'List all items on a character'},
-{'/findall :<name> <item>', 'Search one character for an item'},
-{'/findall :<name1> :<name2> <item> ', 'Search multiple characters for an item'},
-{'/findall !<name> <item>', 'Exclude a character from the search'},
-{'/findall <item> -e<filename>', 'Save search results as a CSV file in the data folder'},
-{'/findall <item> --export=<filename>', 'Save the same CSV file using the long form of the export option'},
-{'/findall help opacity <0-100>', 'Set the help panel background opacity'},
+{'/findall (item)', 'Search all saved characters for an item'},
+{'/find (item)', 'Search the current character'},
+{'/findall :(name)', 'List all items on a character'},
+{'/findall :(name) (item)', 'Search one character for an item'},
+{'/findall :(name1) :(name2) (item) ', 'Search multiple characters for an item'},
+{'/findall !(name) (item)', 'Exclude a character from the search'},
+{'/findall (item) -e(filename)', 'Save search results as a CSV file in the data folder'},
+{'/findall (item) --export=(filename)', 'Save the same CSV file using the long form of the export option'},
+{'/findall help opacity (0-100)', 'Set the help panel background opacity'},
 }
 
 local function loadHelp()
