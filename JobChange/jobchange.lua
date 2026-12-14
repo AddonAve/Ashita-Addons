@@ -188,7 +188,7 @@ elseif command == 'sub' then
 sub_name = args[3] or ''
 elseif command ~= 'reset' then
 log('Syntax: /jc MAIN/SUB  Example: /jc pld/war')
-log('Syntax: /jc main|sub JOB')
+log('Syntax: /jc main/sub JOB')
 log('Syntax: /jc reset')
 return
 end
