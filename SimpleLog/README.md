@@ -15,7 +15,7 @@ The original Windower addon was written by Byrth.
 
 | Command | Action |
 | - | - |
-| /simplelog or /slog | Calls the configuration menu
+| /simplelog or /slog | Calls the configuration menu |
 
 # Updates
 
