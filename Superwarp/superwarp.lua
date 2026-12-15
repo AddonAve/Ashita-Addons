@@ -79,7 +79,7 @@ sub_zone_aliases = {
 
 local defaults = T{
 debug = false,
-send_all_delay = 0.3,                 -- delay (seconds) between each character
+send_all_delay = 0.3,                   -- delay (seconds) between each character
 max_retries = 6,                        -- max retries for loading NPCs.
 retry_delay = 2,                        -- delay (seconds) between retries
 simulated_response_time = 0,            -- response time (seconds) for selecting a single menu item. Note this can happen multiple times per warp.
