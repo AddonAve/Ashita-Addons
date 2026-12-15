@@ -39,3 +39,4 @@ List commands: /ah help
 | /inbox |  Open the incoming delivery box |
 | /outbox |  Open the outgoing delivery box |
 | /bazaar (item) (price) |  Set the bazaar price for matching inventory entries |
+| /ah opacity (0-100) | Set the help panel background opacity
