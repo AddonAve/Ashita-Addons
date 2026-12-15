@@ -1,4 +1,3 @@
-
 --[[
 * Addons - Copyright (c) 2026 Ashita Development Team
 * Contact: https://www.ashitaxi.com/
@@ -26,6 +25,7 @@ addon.version = '1.0.0'
 
 require('common')
 local settings = require('settings')
+local imgui = require('imgui')
 local fonts = require('fonts')
 local struct = struct or require('struct')
 local chat = require('chat')
@@ -36,6 +36,8 @@ local resources = AshitaCore:GetResourceManager()
 local packets = AshitaCore:GetPacketManager()
 local auction_defaults = { display = false, timer = true, date = true, price = false, empty = true, slot = true }
 local defaults = T{
+help_opacity = 50,
+help_geometry = T{ x = 256, y = 140, width = 700, height = 320 },
 display = T{ text = T{ size = 10, font = 'Arial' }, pos = T{ x = 388, y = 388 } },
 }
 local config = settings.load(defaults)
@@ -279,21 +281,21 @@ end
 end
 
 local function sync_hud_settings()
-    local pos, text = config.display.pos, config.display.text
-    local style = defaults.display.text
-    if pos.x == x and pos.y == y and text.font == style.font and text.size == style.size then
-        return
-    end
+local pos, text = config.display.pos, config.display.text
+local style = defaults.display.text
+if pos.x == x and pos.y == y and text.font == style.font and text.size == style.size then
+return
+end
 
-    local old_x, old_y, old_font, old_size = pos.x, pos.y, text.font, text.size
-    pos.x, pos.y = x, y
-    text.font, text.size = style.font, style.size
-    local ok, result = pcall(settings.save)
-    if not ok or result == false then
-        pos.x, pos.y = old_x, old_y
-        text.font, text.size = old_font, old_size
-        message('Could not save HUD settings: ' .. (ok and 'settings save failed' or tostring(result)))
-    end
+local old_x, old_y, old_font, old_size = pos.x, pos.y, text.font, text.size
+pos.x, pos.y = x, y
+text.font, text.size = style.font, style.size
+local ok, result = pcall(settings.save)
+if not ok or result == false then
+pos.x, pos.y = old_x, old_y
+text.font, text.size = old_font, old_size
+message('Could not save HUD settings: ' .. (ok and 'settings save failed' or tostring(result)))
+end
 end
 
 local function write_position()
@@ -424,6 +426,83 @@ packets:AddIncomingPacket(0x4B, data:bytes())
 delivery_ready = time + 1
 end
 
+-- Help panel
+local help_commands = {
+{ '/ah', 'Open the Auction House' },
+{ '/ah show', 'Show the auction HUD' },
+{ '/ah hide', 'Hide the auction HUD' },
+{ '/ah [show/hide] (field)', 'Toggle timer, date, price, empty, slot or display' },
+{ '/buy (item) [single/stack] (price)', 'Place a bid. Also accepts /ah buy' },
+{ '/sell (item) [single/stack] (price)', 'List an item after opening the sales list. Also accepts /ah sell' },
+{ '/ah clear sold', 'Clear sold and unsold listings' },
+{ '/inbox', 'Open the delivery inbox' },
+{ '/outbox', 'Open the delivery outbox' },
+{ '/bazaar (item) (price)', 'Set the price for matching items with the bazaar pricing menu open' },
+{ '/ah help', 'Show or hide this panel' },
+{ '/ah help opacity (0-100)', 'Set the help panel background opacity' },
+}
+
+local help_open = { false }
+
+local restore_help_geometry = true
+local help_geometry_dirty = false
+local expanded_help_height
+
+local function save_help_geometry()
+if not help_geometry_dirty then return end
+help_geometry_dirty = false
+settings.save()
+end
+
+local function drawHelp()
+if not help_open[1] then return end
+
+local geometry = config.help_geometry
+if restore_help_geometry then
+imgui.SetNextWindowPos({ geometry.x, geometry.y }, ImGuiCond_Always)
+imgui.SetNextWindowSize({ geometry.width, geometry.height }, ImGuiCond_Always)
+expanded_help_height = geometry.height
+restore_help_geometry = false
+end
+
+imgui.PushStyleColor(ImGuiCol_WindowBg, { 24 / 255, 24 / 255, 24 / 255, (tonumber(config.help_opacity) or defaults.help_opacity) / 100 })
+local title_color = { 193 / 255, 77 / 255, 60 / 255, 1 }
+imgui.PushStyleColor(ImGuiCol_TitleBg, title_color)
+imgui.PushStyleColor(ImGuiCol_TitleBgActive, title_color)
+imgui.PushStyleColor(ImGuiCol_TitleBgCollapsed, title_color)
+imgui.PushStyleColor(ImGuiCol_ResizeGrip, title_color)
+imgui.PushStyleColor(ImGuiCol_ScrollbarGrab, title_color)
+
+-- Help panel collapse
+-- ImGui supplies the title-bar collapse control and reports the collapsed body.
+-- Help panel close
+-- Passing the open flag supplies the title-bar close control.
+local expanded = imgui.Begin('Auction Helper Commands###auctionhelper_help', help_open, ImGuiWindowFlags_NoSavedSettings)
+local x, y = imgui.GetWindowPos()
+local width, height = imgui.GetWindowSize()
+if expanded then
+expanded_help_height = height
+imgui.Columns(2, 'auctionhelper_help_commands', true)
+for _, row in ipairs(help_commands) do
+imgui.TextWrapped(row[1])
+imgui.NextColumn()
+imgui.TextWrapped(row[2])
+imgui.NextColumn()
+end
+imgui.Columns(1)
+end
+imgui.End()
+imgui.PopStyleColor(6)
+
+if geometry.x ~= x or geometry.y ~= y or geometry.width ~= width
+or geometry.height ~= expanded_help_height then
+geometry.x, geometry.y = x, y
+geometry.width, geometry.height = width, expanded_help_height
+help_geometry_dirty = true
+end
+if not help_open[1] or not imgui.IsMouseDown(0) then save_help_geometry() end
+end
+
 ashita.events.register('command', 'auctionhelper_command', function(e)
 if e.blocked then
 return
@@ -442,6 +521,32 @@ e.blocked = true
 local from_ah = command == 'ah'
 if from_ah then
 command = (table.remove(args, 1) or ''):lower()
+if command == 'help' then
+if #args == 0 then
+save_help_geometry()
+help_open[1] = not help_open[1]
+restore_help_geometry = help_open[1]
+return
+end
+
+local opacity = tonumber(args[2])
+if
+#args ~= 2
+or args[1]:lower() ~= 'opacity'
+or not opacity
+or opacity < 0
+or opacity > 100
+or opacity ~= math.floor(opacity)
+then
+return
+end
+
+config.help_opacity = opacity
+settings.save()
+message(('Help background opacity: %d%%'):format(opacity))
+return
+end
+
 if command == 'show' or command == 'hide' then
 local field = (args[1] or 'display'):lower()
 if auction_defaults[field] ~= nil then
@@ -585,6 +690,7 @@ end
 end)
 
 ashita.events.register('d3d_present', 'auctionhelper_present', function()
+drawHelp()
 if save_position then
 save_position = false
 write_position()
@@ -630,12 +736,15 @@ end)
 
 settings.register('settings', 'auctionhelper_settings_changed', function(new_settings)
 config = new_settings
+restore_help_geometry = true
+help_geometry_dirty = false
 sync_hud_settings()
 refresh_hud()
 end)
 sync_hud_settings()
 
 ashita.events.register('unload', 'auctionhelper_unload', function()
+save_help_geometry()
 if save_position then
 write_position()
 end
