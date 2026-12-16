@@ -21,19 +21,23 @@
 
 addon.name = 'Shortcuts'
 addon.author = 'Created by Byrth, ported by Addon Ave'
-addon.version = '2.903'
+addon.version = '3.00'
 
+-- Only the bundled alias keys and the command filter are needed at startup.
+local bundled = require('data/aliases')
+local function make_handler()
 require('common')
 local settings = require('settings')
 local chat = require('chat')
-local struct = require('struct')
+
 local bit = require('bit')
 local statics = require('statics')
 
 local memory = AshitaCore:GetMemoryManager()
 local resources = AshitaCore:GetResourceManager()
 local chat_manager = AshitaCore:GetChatManager()
-local default_aliases = T(require('data/aliases'))
+local default_aliases = T({})
+for key, value in pairs(bundled) do default_aliases[key] = value end
 local function load_aliases()
 local ok, configured = pcall(settings.load, default_aliases, 'aliases')
 if ok and type(configured) == 'table' then return configured end
@@ -42,7 +46,7 @@ return default_aliases
 end
 local aliases = load_aliases()
 settings.register('aliases', 'shortcuts_aliases_changed', function(updated)
-aliases = updated
+if type(updated) == "table" then aliases = updated end
 end)
 
 local action_rank = {spell = 1, ability = 2, weaponskill = 3, monster = 4, mount = 5}
@@ -86,7 +90,6 @@ return (text:gsub('^%s+', ''):gsub('%s+$', ''))
 end
 
 local actions
-local mounts
 local function index_actions()
 local index = {}
 local function add(kind, id, name, raw)
@@ -99,20 +102,20 @@ index[key][#index[key] + 1] = {
 kind = kind, id = id, name = name, targets = raw and raw.Targets or 0,
 skill = raw and kind == 'spell' and raw.Skill,
 cast_time = raw and kind == 'spell' and raw.CastTime,
-levels = raw and kind == 'spell' and raw.LevelRequired,
+
 ability_type = raw and kind == 'ability' and raw.Type,
 }
 end
 for id = 0, 1023 do
 local spell = resources:GetSpellById(id)
-if spell then add('spell', id, spell.Name[1], spell) end
+if spell and spell.Name then add('spell', id, spell.Name[1], spell) end
 end
 for id = 0, 2047 do
 local ability = resources:GetAbilityById(id)
-if ability then
+if ability and ability.Name then
 if id < 256 then
 add('weaponskill', id, ability.Name[1], ability)
-elseif (ability.Type == 20 or id < 512) and ability.MonsterLevel > 0 and ability.MonsterLevel < 255 then
+elseif (ability.Type == 20 or id < 512) and ability.MonsterLevel and ability.MonsterLevel > 0 and ability.MonsterLevel < 255 then
 add('monster', id, ability.Name[1], ability)
 elseif id >= 512 and ability.Type ~= 4 and ability.Type ~= 20 then
 add('ability', id - 512, ability.Name[1], ability)
@@ -143,10 +146,12 @@ local function is_available(action, context)
 local player = context.player
 if action.kind == 'spell' then
 if not player:HasSpell(action.id) then return false end
-if not action.levels then return true end
+local spell = resources:GetSpellById(action.id)
+local levels = spell and spell.LevelRequired
+if not levels then return true end
 local function meets_level(job, level)
-if job == 0 then return false end
-local required = action.levels[action.levels[0] ~= nil and job or job + 1]
+if not job or job < 1 or job > 22 or not level then return false end
+local required = levels[levels[0] ~= nil and job or job + 1]
 return required and required > 0 and required <= level
 end
 return meets_level(player:GetMainJob(), player:GetMainJobLevel()) or
@@ -157,12 +162,15 @@ return player:HasAbility(action.id) or player:HasPetCommand(action.id)
 end
 if action.kind == 'weaponskill' then return player:HasWeaponSkill(action.id) end
 if action.kind == 'mount' then
-return mounts and bit.band(mounts:byte(math.floor(action.id / 8) + 1), 2 ^ (action.id % 8)) ~= 0
+-- Explicit /mo still selects a mount. Leave ownership checks to FFXI.
+return false
 end
 return context.monster[action.id]
 end
 
 local function select_action(options, preferred, player)
+-- A single candidate always wins. Avoid unnecessary native availability reads.
+if #options == 1 then return options[1] end
 local context = availability_context(player)
 local best, best_score
 for _, action in ipairs(options) do
@@ -178,7 +186,11 @@ end
 
 local function read_target()
 local target = memory:GetTarget()
-return target:GetTargetIndex(target:GetIsSubTargetActive() ~= 0 and 1 or 0)
+if not target then return 0 end
+local sub = target:GetIsSubTargetActive()
+local index = target:GetTargetIndex((sub == true or sub == 1) and 1 or 0)
+if not index or index < 1 or index >= 0x900 then return 0 end
+return index
 end
 
 -- FFXI action commands expect target tokens, not decimal server IDs.
@@ -213,7 +225,7 @@ local numeric = tonumber(value)
 local best, best_score
 for index = 1, 0x8FF do
 local id = entity:GetServerId(index)
-if id ~= 0 and (index == self or bit.band(entity:GetRenderFlags0(index), 0x200) ~= 0) then
+if id and id ~= 0 and (index == self or bit.band(entity:GetRenderFlags0(index), 0x200) ~= 0) then
 if numeric and id == numeric then return value end
 local flags = entity:GetSpawnFlags(index)
 local friendly_trust = bit.band(flags, spawn.trust) ~= 0 and bit.band(flags, spawn.party) ~= 0
@@ -238,11 +250,12 @@ end
 local function default_target(allowed)
 local index = read_target()
 local entity, party = memory:GetEntity(), memory:GetParty()
-if index > 0 and entity:GetServerId(index) ~= 0 then
+local serverId = index > 0 and entity:GetServerId(index)
+if serverId and serverId ~= 0 then
 local flags = entity:GetSpawnFlags(index)
 local slot
 for i = 0, 17 do
-if party:GetMemberIsActive(i) ~= 0 and party:GetMemberServerId(i) == entity:GetServerId(index) then
+if party:GetMemberIsActive(i) ~= 0 and party:GetMemberServerId(i) == serverId then
 slot = i
 break
 end
@@ -357,6 +370,23 @@ matches = lookup(name)
 if matches then target = args[#args] end
 end
 if not matches then return end
+-- Trust summons are self-only. Never inspect a Trust's job levels,
+-- current target or entity list. Keep explicit native casts intact.
+if not preferred or preferred == 'spell' then
+for _, spell in ipairs(matches) do
+if spell.kind == 'spell' and spell.id >= 896 and spell.id <= 1023
+and (preferred or #matches == 1 or spell.name:lower() == name:lower()) then
+if target and target:lower() ~= 'me' and target:lower() ~= '<me>' then
+if tonumber(target) ~= memory:GetParty():GetMemberServerId(0) then return end
+end
+if preferred and target and target:lower() == '<me>'
+and name:lower() == spell.name:lower() and line:find('"', 1, true) then
+return
+end
+return '/ma "' .. spell.name .. '" <me>'
+end
+end
+end
 local chosen = select_action(matches, preferred, player)
 local prefix = outgoing[chosen.kind]
 if chosen.kind == 'ability' and (command == 'pet' or chosen.ability_type == 2
@@ -384,35 +414,15 @@ end
 return target == '' and result or (result .. ' ' .. target)
 end
 
-ashita.events.register('packet_in', 'shortcuts_mount_packet', function(e)
-if e.id == 0x0AE and #e.data >= 11 then
-mounts = struct.unpack('c7', e.data, 5)
-elseif e.id == 0x0B then
-mounts = nil
-end
-end)
-
-local queued = {}
-ashita.events.register('command', 'shortcuts_command', function(e)
-local mode = tonumber(e.mode)
--- The client is committing a selected sub-target in modes 3 through 7.
--- Leave its resolved command intact so it keeps the selection context.
-if mode and mode >= 3 and mode <= 7 then return end
-local raw = e.command
-if type(raw) ~= 'string' or raw:sub(1, 1) ~= '/' then return end
-local now = ashita.time.get_tick64()
-for command, pending in pairs(queued) do
-if pending.expires < now then queued[command] = nil end
-end
-local pending = queued[raw]
-if pending then
-pending.count = pending.count - 1
-if pending.count == 0 then queued[raw] = nil end
-return
-end
-if e.blocked then return end
+return function(e, raw, mode)
 local player = memory:GetPlayer()
-if player:GetLoginStatus() ~= 2 then return end
+if not player or player:GetLoginStatus() ~= 2 then return end
+local zoning = player:GetIsZoning()
+if zoning ~= false and zoning ~= 0 then return end
+local party = memory:GetParty()
+if not party or (party:GetMemberServerId(0) or 0) <= 0 then return end
+local selfIndex = party:GetMemberTargetIndex(0)
+if not selfIndex or selfIndex < 1 or selfIndex >= 0x900 then return end
 local input = trim(raw:gsub('^/+', ''))
 local line, wait = input:match('^(.-)(%s+<wait%s+%d+>%s*)$')
 local payload = line or input
@@ -426,19 +436,51 @@ e.blocked = true
 print(chat.header(addon.name):append(chat.message(problem)))
 return
 end
-if not result and raw:sub(1, 2) == '//' then
+if not result then
 local command = payload:match('^(%S+)')
 command = command and command:lower()
 if command and (statics.ignored[command] or statics.passthrough[command]) then result = '/' .. payload end
 end
 if not result then return end
 result = result .. (wait or '')
-if result == raw then return end
+if #result > 255 or result:find('[%z\r\n]') then return end
 
-local pending_result = queued[result] or {count = 0}
-pending_result.count = pending_result.count + 1
-pending_result.expires = now + 2000
-queued[result] = pending_result
 e.blocked = true
 chat_manager:QueueCommand(mode == 2 and 2 or 1, result)
+end
+end
+
+local handler, busy, paused
+local function run(e, raw, mode)
+handler = handler or make_handler()
+handler(e, raw, mode)
+end
+
+ashita.events.register('command', 'shortcuts_command', function(e)
+if busy or e.blocked then return end
+local raw = e.command
+if type(raw) ~= 'string' or raw:sub(1,1) ~= '/' then return end
+local verb, rest = raw:match('^/([^/%s]+)%s*(.*)$')
+verb = verb and verb:lower()
+if not verb then return end
+local explicit = verb == 'shortcuts'
+if not explicit and type(bundled[verb]) ~= 'string' then return end
+local mode = tonumber(e.mode)
+if mode and mode >= 3 and mode <= 7 then return end
+if verb == 'shortcuts' then
+local switch = rest:lower():match('^(%a+)%s*$')
+if switch == 'pause' or switch == 'resume' then
+paused = switch == 'pause'
+e.blocked = true
+print('[Shortcuts] ' .. (paused and 'Paused' or 'Resumed'))
+return
+end
+if rest == '' or rest:sub(1,1) == '/' then return end
+raw = '/' .. rest
+end
+if paused then return end
+busy = true
+local ok, err = pcall(run, e, raw, mode)
+busy = false
+if not ok then print('[Shortcuts] ' .. tostring(err):sub(1,160)) end
 end)
