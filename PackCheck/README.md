@@ -1,0 +1,45 @@
+**PackCheck** is an Ashita addon that checks your LuAshitacast job profile, retrieves stored gear, and organizes your wardrobes. It serves as a replacement
+for **Packer**, providing automatic augment detection without requiring the necessary `augments.xml` file.
+
+# Features
+
+**Augment Detection**
+- Checks the augments, path, rank and trial specified in your profile.
+- Distinguishes between copies of the same item when your profile specifies different augments.
++ If you own two Lugh’s Capes, list the augments for each cape in your gear sets. A name alone allows either cape to match.
+- Shows the bag and slot for matching augmented gear.
+- Reports different augments separately from items it couldn’t decode.
+
+**Gear Retrieval**
+- Retrieves matching gear from storage into Inventory.
+- Leaves gear in place if it’s already in Inventory or an enabled wardrobe.
+- Checks your gear again after retrieval by default.
++ To change this behavior, edit `validateaftergear` in `data/default.xml`.
+- Displays “No eligible moves” when there’s nothing PackCheck can move. Run /pc validate to check whether any gear is still missing.
+
+**Gear Validation**
+- Checks the gear listed in your current character’s job profile against the contents of your configured bags.
+- Ignores the gear placeholders `remove`, `empty` and `displaced`.
+- Groups gear requirements by availability.
++ **Ready** means the gear is in Inventory or an enabled wardrobe.
++ **Stored** means the gear is in a configured storage bag.
++ **Unconfirmed** means PackCheck couldn’t find or verify a matching item.
+
+**Wardrobe Organization**
+- Moves eligible equipment from Inventory into wardrobes in the configured order. This applies to gear for all jobs.
+- Gives weapons priority and fills gaps in earlier wardrobes by default.
+- Lets you keep specific items in place or protect all equipment in Inventory during organization.
++ Edit `keepitems` or `protectinventory` in `data/default.xml`.
+
+# Commands
+
+List commands: /pc help
+
+| Command | Action |
+| - | - |
+| /pc validate | Check profile gear and list missing or stored items |
+| /pc augments | Show matching augments, bags and slots |
+| /pc gear | Retrieve required equipment into Inventory |
+| /pc organize | Move gear into wardrobes in the configured order |
+| /pc stop | Cancel queued moves |
+| /pc help opacity (0-100) | Set the help panel background opacity |
