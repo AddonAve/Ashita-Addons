@@ -14,6 +14,6 @@ The original Windower addon was written by Byrth.
 - Uses Windower resources to resolve action names and prioritizes actions available to your character when a name matches more than one action.
 
 **Target Handling**
-- Resolves explicit targets such as `<me>` and `<t>`.
+- Supports manually specified targets such as `<me>` and `<t>`.
 - Chooses a target based on the action’s valid targets when you omit one.
 - Accounts for **Pianissimo** and **Entrust** when determining whether a party member can be targeted.
