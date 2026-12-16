@@ -5,10 +5,10 @@ The original Windower addon was written by Byrth.
 # Features
 
 **Built-In and Custom Aliases**
-- Includes shortcuts for Cure, Raise, Regen, Protectra, Shellra, Utsusemi, teleports, and more.
 - Stores aliases in `data\aliases.xml`. Edit that file to customize aliases, then reload the addon to apply the changes.
 
 **Simplified Action Commands**
+- All shortcut commands begin with a single forward slash (/), such as /cure4, /haste, or /regen5.
 - Use action names without typing the full command prefix or quotation marks.
 - Supports spells, job abilities, weapon skills, monster skills, and mounts.
 - Uses Windower resources to resolve action names and prioritizes actions available to your character when a name matches more than one action.
@@ -16,4 +16,3 @@ The original Windower addon was written by Byrth.
 **Target Handling**
 - Supports manually specified targets such as `<me>` and `<t>`.
 - Chooses a target based on the action’s valid targets when you omit one.
-- Accounts for **Pianissimo** and **Entrust** when determining whether a party member can be targeted.
