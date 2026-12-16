@@ -1,0 +1,24 @@
+<packcheck>
+    <!-- One setting per line. Changes apply on the next command. -->
+    <settings>
+        <!-- Inventory is always included. List enabled wardrobes in fill order. -->
+        <equipbags>8,10,11,12,13,14,15,16</equipbags>
+        <!-- Safe, Storage, Locker, Satchel, Sack, Case, Safe 2 -->
+        <storagebags>1,2,4,5,6,7,9</storagebags>
+        <forcedisablebags></forcedisablebags>
+        <!-- Keep inventory equipment in place during organize if true. -->
+        <protectinventory>false</protectinventory>
+        <!-- Comma-separated item IDs to leave in place during organize. -->
+        <keepitems></keepitems>
+        <reserveinventory>0</reserveinventory>
+        <compactwardrobes>true</compactwardrobes>
+        <weaponpriority>true</weaponpriority>
+        <validateaftergear>true</validateaftergear>
+        <debug>false</debug>
+        <!-- Maximum completed items per command. Zero means unlimited. -->
+        <movelimit>0</movelimit>
+        <!-- Seconds between queue checks and seconds to wait for confirmation. -->
+        <interval>0.25</interval>
+        <timeout>8</timeout>
+    </settings>
+</packcheck>
