@@ -11,7 +11,7 @@ List commands: /findall help
 | - | - |
 | /findall | Refresh inventories for all active characters |
 | /findall (item) | Search all saved characters for an item |
-| /find [item/(<t>)] | Search the current character |
+| /find (item) | Search the current character |
 | /findall :(name) | List all items on a character |
 | /findall :(name) (item) | Search one character for an item |
 | /findall :(name1) :(name2) (item) | Search multiple characters for an item |
