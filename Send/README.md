@@ -4,6 +4,11 @@ The original Windower addon was written by Byrth and Lili.
 
 # Features
 
+**Chat Messages and Debug Mode**
+- Use `atc` to display a message in each selected character’s chat log.
+	+ `/send @all atc Ready to move` displays `[Send] Ready to move`.
+- Turn on debug mode to see outgoing and incoming IPC messages on the character running the debug command.
+
 **IPC Multi-Character Support**
 - Load Send on each character you want to send commands to or from.
 - Send a command to a character by name or to all characters with a specific main job.
@@ -22,11 +27,6 @@ The original Windower addon was written by Byrth and Lili.
 	+ `/send character /ma "Cure IV" <tid>` tells character to cast Cure IV on your current target.
 - Use `<petid>` for your pet, `<focustid>` for your focus target, or `<ftid>` for your adventuring fellow.
 - Send leaves the tag unchanged if it cannot find the target’s ID.
-
-**Chat Messages and Debug Mode**
-- Use `atc` to display a message in each selected character’s chat log.
-	+ `/send @all atc Ready to move` displays `[Send] Ready to move`.
-- Turn on debug mode to see outgoing and incoming IPC messages on the character running the debug command.
 
 # Commands
 
