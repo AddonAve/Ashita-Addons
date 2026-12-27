@@ -36,7 +36,7 @@ local rows = {
 { '/pc validate', 'Check profile gear and list missing or stored items' },
 { '/pc augments', 'Show matching augments, bags and slots' },
 { '/pc gear', 'Retrieve required equipment into Inventory' },
-{ '/pc organize', 'Move gear into wardrobes in the configured order' },
+{ '/pc organize', 'Organize Inventory and leave wardrobes untouched' },
 { '/pc stop', 'Cancel queued moves' },
 { '/pc help opacity <0-100>', 'Set the background opacity' },
 }
@@ -118,7 +118,6 @@ end
 local function run(op)
 if op=='stop' or engine.busy() then return engine.command(nil,nil,op) end
 owner=identity()
-if op=='organize' then return engine.command(nil,nil,op) end
 local sets,decode,file=profiles.read()
 assert(#engine.collect(sets,false)>0,'No equipment found in '..file)
 print(chat.header('PackCheck')..' Reading '..file)

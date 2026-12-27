@@ -1,4 +1,4 @@
-**PackCheck** is an Ashita addon that checks your LuAshitacast job profile, retrieves stored gear, and organizes your wardrobes. It serves as a replacement
+**PackCheck** is an Ashita addon that checks your LuAshitacast job profile, retrieves stored gear, and organizes your Inventory. It serves as a replacement
 for **Packer**, providing automatic augment detection without requiring the necessary `augments.xml` file.
 
 # Features
@@ -25,9 +25,10 @@ for **Packer**, providing automatic augment detection without requiring the nece
 + **Stored** means the gear is in a configured storage bag.
 + **Unconfirmed** means PackCheck couldn’t find or verify a matching item.
 
-**Wardrobe Organization**
-- Moves eligible equipment from Inventory into wardrobes in the configured order. This applies to gear for all jobs.
-- Gives weapons priority and fills gaps in earlier wardrobes by default.
+**Inventory Organization**
+- Keeps listed gear in Inventory and retrieves matching names from enabled Satchel, Case and Sack, regardless of augments.
+- Sends unlisted Inventory equipment to Satchel, Case, then Sack. Wardrobes are untouched.
+- Skips equipped, locked and stacked items. Respects reserved Inventory slots.
 - Lets you keep specific items in place or protect all equipment in Inventory during organization.
 + Edit `keepitems` or `protectinventory` in `data/default.xml`.
 
@@ -40,6 +41,6 @@ List commands: /pc help
 | /pc validate | Check profile gear and list missing or stored items |
 | /pc augments | Show matching augments, bags and slots |
 | /pc gear | Retrieve required equipment into Inventory |
-| /pc organize | Move gear into wardrobes in the configured order |
+| /pc organize | Organize Inventory and leave wardrobes untouched |
 | /pc stop | Cancel queued moves |
 | /pc help opacity (0-100) | Set the help panel background opacity |

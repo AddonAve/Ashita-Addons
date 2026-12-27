@@ -153,7 +153,7 @@ local inv,res=inventory(),AshitaCore:GetResourceManager()
 local job={zone=identity(),queue={},at=1,done=0,op=op}
 local rows,free,byname={},{},{}
 for pos,b in ipairs(bags) do
-if pos<=cfg.ready or (op=='gear' and not noFetch[b]) then
+if not noFetch[b] and (op=='gear' or b==0 or b==5 or b==6 or b==7) then
 free[b]=capacity(inv,b)
 for i=1,free[b] do
 local x=inv:GetContainerItem(b,i)
@@ -196,7 +196,10 @@ else log('Inventory full or reserved - '..want.display) end
 end
 end
 else
--- Inventory first, then compact later wardrobes through Inventory.
+local wanted={}
+for _,entry in ipairs(collect(sets,false)) do wanted[entry.name]=true end
+assert(next(wanted),'No profile gear found.')
+local destinations={5,7,6}
 if cfg.weaponpriority then
 local ordered={}
 for _,priority in ipairs({true,false}) do
@@ -206,21 +209,41 @@ end
 end
 rows=ordered
 end
+local outgoing,incoming={},{}
 for _,row in ipairs(rows) do
-if movable(row.item) and not cfg.keep[row.item.Id] and
-((row.b==0 and not cfg.protectinventory) or
-(row.b~=0 and cfg.compactwardrobes and free[0]>cfg.reserveinventory)) then
-for pos=2,(row.b==0 and cfg.ready or row.pos-1) do
-local dest=bags[pos]
-if free[dest]>0 then
-enqueue(row,dest)
-free[dest]=free[dest]-1
-free[row.b]=free[row.b]+1
-break
+    if movable(row.item) and not cfg.keep[row.item.Id] then
+        if row.b==0 and not cfg.protectinventory and not wanted[key(row.name)] then
+            outgoing[#outgoing+1]=row
+        elseif row.b~=0 and wanted[key(row.name)] then
+            incoming[#incoming+1]=row
+        end
+    end
 end
+-- Alternate transfers when a full bag needs a slot freed first.
+local outIdx,inIdx=1,1
+while true do
+    local row=outgoing[outIdx]
+    local dest
+    if row then
+        for _,b in ipairs(destinations) do
+            if (free[b] or 0)>0 then dest=b break end
+        end
+    end
+    if dest then
+        outIdx=outIdx+1
+    elseif incoming[inIdx] and free[0]>cfg.reserveinventory then
+        row,dest=incoming[inIdx],0
+        inIdx=inIdx+1
+    else
+        break
+    end
+    enqueue(row,dest)
+    free[dest]=free[dest]-1
+    free[row.b]=free[row.b]+1
 end
-end
-end
+local full,blocked=#outgoing-outIdx+1,#incoming-inIdx+1
+if full>0 then log(full..' item(s) left in place. No available Satchel, Case or Sack space.') end
+if blocked>0 then log(blocked..' item(s) need a free Inventory slot above reserve.') end
 end
 if cfg.movelimit>0 and #job.queue>cfg.movelimit then
 log('Move limit reached. Run again for remaining items.')
