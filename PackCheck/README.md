@@ -8,13 +8,12 @@ for **Packer**, providing automatic augment detection without requiring the nece
 - Distinguishes between copies of the same item when your profile specifies different augments.
 	+ If you own two Lugh’s Capes, list the augments for each cape in your gear sets. A name alone allows either cape to match.
 - Shows the bag and slot for matching augmented gear.
-- Reports different augments separately from items it couldn’t decode.
 
 **Gear Retrieval**
 - Retrieves matching gear from storage into Inventory.
 - Leaves gear in place if it’s already in Inventory or an enabled wardrobe.
 - Checks your gear again after retrieval by default.
-	+ To change this behavior, edit `validateaftergear` in `data/default.xml`.
+	+ To change this behavior, edit `validateaftergear` in `data\default.xml`.
 - Displays “No eligible moves” when there’s nothing PackCheck can move. Run /pc validate to check whether any gear is still missing.
 
 **Gear Validation**
@@ -27,14 +26,14 @@ for **Packer**, providing automatic augment detection without requiring the nece
 
 **Inventory Export**
 - Run `/pc export` after your bags load. No active job profile is required.
-- PackCheck writes `<Name>_inventory.csv`, `<Name>_bags.csv` and `<Name>_gear.lua` to `PackCheck/data/`.
+- PackCheck writes `<character>_inventory.csv`, `<character>_bags.csv` and `<character>_gear.lua` to the data folder.
 
 **Inventory Organization**
 - Keeps listed gear in Inventory and retrieves matching names from enabled Satchel, Case and Sack, regardless of augments.
 - Sends unlisted Inventory equipment to Satchel, Case, then Sack. Wardrobes are untouched.
 - Skips equipped, locked and stacked items. Respects reserved Inventory slots.
 - Lets you keep specific items in place or protect all equipment in Inventory during organization.
-	+ Edit `keepitems` or `protectinventory` in `data/default.xml`.
+	+ Edit `keepitems` or `protectinventory` in `data\default.xml`.
 
 # Commands
 
