@@ -3,11 +3,6 @@ for **Packer**, providing automatic augment detection without requiring the nece
 
 # Features
 
-**Inventory Export**
-- Run `/pc export` after your bags load. No active job profile is required.
-- PackCheck writes `<Name>_inventory.csv`, `<Name>_bags.csv` and `<Name>_gear.lua` to `PackCheck/data/`.
-- Keep LuAshitacast installed for augment decoding. Recycle Bin items appear in the CSV only.
-
 **Augment Detection**
 - Checks the augments, path, rank and trial specified in your profile.
 - Distinguishes between copies of the same item when your profile specifies different augments.
@@ -29,6 +24,10 @@ for **Packer**, providing automatic augment detection without requiring the nece
 	+ **Ready** means the gear is in Inventory or an enabled wardrobe.
 	+ **Stored** means the gear is in a configured storage bag.
 	+ **Unconfirmed** means PackCheck couldn’t find or verify a matching item.
+
+**Inventory Export**
+- Run `/pc export` after your bags load. No active job profile is required.
+- PackCheck writes `<Name>_inventory.csv`, `<Name>_bags.csv` and `<Name>_gear.lua` to `PackCheck/data/`.
 
 **Inventory Organization**
 - Keeps listed gear in Inventory and retrieves matching names from enabled Satchel, Case and Sack, regardless of augments.
