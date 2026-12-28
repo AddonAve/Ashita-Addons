@@ -3,6 +3,11 @@ for **Packer**, providing automatic augment detection without requiring the nece
 
 # Features
 
+**Inventory Export**
+- Run `/pc export` after your bags load. No active job profile is required.
+- PackCheck writes `<Name>_inventory.csv`, `<Name>_bags.csv` and `<Name>_gear.lua` to `PackCheck/data/`.
+- Keep LuAshitacast installed for augment decoding. Recycle Bin items appear in the CSV only.
+
 **Augment Detection**
 - Checks the augments, path, rank and trial specified in your profile.
 - Distinguishes between copies of the same item when your profile specifies different augments.
@@ -42,5 +47,6 @@ List commands: /pc help
 | /pc augments | Show matching augments, bags and slots |
 | /pc gear | Retrieve required equipment into Inventory |
 | /pc organize | Organize Inventory and leave wardrobes untouched |
+| /pc export | Export inventory, bag counts and LuAshitacast gear references |
 | /pc stop | Cancel queued moves |
 | /pc help opacity (0-100) | Set the help panel background opacity |

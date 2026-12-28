@@ -37,6 +37,7 @@ local rows = {
 { '/pc augments', 'Show matching augments, bags and slots' },
 { '/pc gear', 'Retrieve required equipment into Inventory' },
 { '/pc organize', 'Organize Inventory and leave wardrobes untouched' },
+{ '/pc export', 'Export inventory, bag counts and LuAshitacast gear references' },
 { '/pc stop', 'Cancel queued moves' },
 { '/pc help opacity <0-100>', 'Set the background opacity' },
 }
@@ -108,6 +109,183 @@ if not open[1] or not imgui.IsMouseDown(0) then save_help_geometry() end
 end)
 
 local base=addon.path:gsub('[/\\]+$','')..'/'
+local bags = {[0]='Inventory','Mog Safe','Storage','Temporary','Mog Locker',
+'Mog Satchel','Mog Sack','Mog Case','Wardrobe 1','Mog Safe 2','Wardrobe 2',
+'Wardrobe 3','Wardrobe 4','Wardrobe 5','Wardrobe 6','Wardrobe 7','Wardrobe 8','Recycle Bin'}
+local function log(s) print(chat.header('PackCheck')..' '..s) end
+
+local function decoder()
+local dir = base .. '../luashitacast/'
+local env = setmetatable({}, {__index=_G})
+env.struct = struct or require('struct')
+env.bit = bit or require('bit')
+local cache = {}
+env.require = function(name)
+if name ~= 'constants' and name ~= 'encoding' and name ~= 'data' then return require(name) end
+if not cache[name] then
+local chunk = assert(loadfile(dir..name..'.lua'))
+setfenv(chunk,env)
+cache[name] = chunk()
+end
+return cache[name]
+end
+env.gData = env.require('data')
+return assert(env.gData.GetAugment)
+end
+
+local function csv(...)
+local t = {...}
+for i,v in ipairs(t) do t[i] = '"'..tostring(v):gsub('"','""')..'"' end
+return table.concat(t,',')
+end
+local slots={'Main','Sub','Range','Ammo','Head','Neck','Ear1','Ear2',
+'Body','Hands','Ring1','Ring2','Back','Waist','Legs','Feet'}
+local function slotName(mask)
+for i,name in ipairs(slots) do
+if math.floor(mask / 2^(i-1)) % 2 == 1 then return name end
+end
+return 'UnknownSlot'
+end
+
+local function quote(s)
+local escaped = tostring(s):gsub('\\','\\\\'):gsub("'","\\'"):gsub('%c',function(c)
+return string.format('\\%03d',c:byte())
+end)
+return "'"..escaped.."'"
+end
+
+-- Order for display only. Preserve the exact strings returned by LuAshitacast.
+local function group(s)
+if s:find('dmg. taken',1,true) then return 1 end
+if s:sub(1,1)=='"' then return 2 end
+if s:sub(1,9)=='Mag. Acc.' then return 3 end
+if s:match('^%u%u%u[+-]') then return 4 end
+return 5
+end
+local function gear(item,name,decode)
+local a = assert(decode(item))
+local stats, parts = {}, {'Name = '..quote(name)}
+for _,entry in pairs(a.Augs or {}) do
+assert(type(entry.String)=='string' and entry.String~='')
+stats[#stats+1] = entry.String
+end
+table.sort(stats,function(a,b)
+local x,y=group(a),group(b)
+if x==y then return a<b end
+return x<y
+end)
+local labels = {}
+for i,s in ipairs(stats) do labels[i]='['..i..'] = '..quote(s) end
+if #labels>0 then parts[#parts+1]='Augment = { '..table.concat(labels,', ')..' }' end
+for _,key in ipairs({'Path','Rank','Trial'}) do
+local v=a[key]
+if v~=nil then
+parts[#parts+1]='Aug'..key..' = '..(type(v)=='number' and tostring(v) or quote(v))
+stats[#stats+1]=key..' '..tostring(v)
+end
+end
+local status=assert(a.Type)
+if #stats==0 and status~='Unaugmented' then return 'Unresolved','','' end
+return status,table.concat(stats,' | '),'{ '..table.concat(parts,', ')..' }'
+end
+
+local function save(path,lines)
+local f,why=io.open(path,'wb')
+if not f then
+pcall(function() ashita.fs.create_dir(base..'data') end)
+f,why=io.open(path,'wb')
+end
+assert(f,why or ('Cannot write '..path))
+local ok,msg=f:write(table.concat(lines,'\r\n'),'\r\n')
+local closed,err=f:close()
+assert(ok,msg)
+assert(closed,err)
+end
+
+local function export()
+local mem=AshitaCore:GetMemoryManager()
+local player=mem:GetParty():GetMemberName(0)
+assert(player and player:match('^[A-Za-z]+$'),'Log in and wait for your inventory to load.')
+local inv,res=mem:GetInventory(),AshitaCore:GetResourceManager()
+local ready,decode=pcall(decoder)
+if not ready then log('LuAshitacast decoder unavailable. '..tostring(decode)) end
+local rows={'Container,Slot,ID,Name,Quantity,DecodeStatus,Augments,LuAshitacast,ExtraHex'}
+local lua={'-- Item references by container and slot. Copy the indented equipment line into a profile set.','return {'}
+local report={'Container,SlotsChecked,Occupied,ReadErrors'}
+local unresolved,errors,unavailable=0,0,0
+local function scan(b,i)
+local item=inv:GetContainerItem(b,i)
+if not item or item.Id==0 or item.Id==65535 or item.Count==0 then return end
+local r=res:GetItemById(item.Id)
+local name=r and r.Name[1] or ''
+local status,stats,ref='Non-equipment','',''
+local raw=''
+if not r or name=='' then
+status='Unknown item'
+unresolved=unresolved+1
+elseif (tonumber(r.Slots) or 0)>0 then
+if type(item.Extra)=='string' then
+raw='hex:'..item.Extra:gsub('.',function(c) return string.format('%02X',c:byte()) end)
+end
+local ok,s,t,u=pcall(gear,item,name,decode)
+if ok and u~='' then
+status,stats,ref=s,t,slotName(tonumber(r.Slots))..' = '..u..','
+if b~=17 then
+lua[#lua+1]=string.format('    ["B%02d_S%02d"] = {\r\n        %s\r\n    }, -- %s, slot %d',b,i,ref,bags[b],i)
+end
+else
+if ready and unresolved==0 and not ok then log('Decode error: '..tostring(s)) end
+status='Unresolved'
+unresolved=unresolved+1
+end
+end
+rows[#rows+1]=csv(bags[b],i,item.Id,name,item.Count,status,stats,ref,raw)
+end
+for b=0,17 do
+local ok,n=pcall(function() return math.min(80,math.max(0,inv:GetContainerCountMax(b))) end)
+if not ok then
+if b==0 then log('Cannot read bag capacity. '..tostring(n)) end
+n=0
+end
+if n==0 then unavailable=unavailable+1 end
+local before,failed=#rows,0
+for i=1,n do
+local success,err=pcall(scan,b,i)
+if not success then
+if errors==0 then log(tostring(err)) end
+errors=errors+1
+failed=failed+1
+end
+end
+report[#report+1]=csv(bags[b],n,#rows-before,failed)
+end
+local dir=base..'data/'
+local prefix=dir..player
+local failures=0
+local function writeReport(suffix, lines)
+local ok,err=pcall(save,prefix..suffix,lines)
+if not ok then
+failures=failures+1
+log('Failed to write '..player..suffix..' - '..tostring(err))
+end
+end
+writeReport('_bags.csv',report)
+if #rows==1 then
+log('No items read. Wait for inventory to load and retry. Previous inventory and gear files were kept.')
+return
+end
+lua[#lua+1]='}'
+writeReport('_inventory.csv',rows)
+if #lua==3 and unresolved>0 then
+log('No gear decoded. Check LuAshitacast. Previous gear file was kept.')
+return
+end
+writeReport('_gear.lua',lua)
+if failures>0 then return end
+log(string.format('%d occupied slots, %d gear references. Saved in %s',#rows-1,#lua-3,dir))
+log(string.format('%d unresolved items, %d slot errors, %d containers with zero capacity. Check %s_bags.csv.',unresolved,errors,unavailable,player))
+end
+
 local engine=dofile(base..'check.lua')
 local profiles=dofile(base..'profiles.lua')
 local owner
@@ -116,6 +294,12 @@ local _,job,folder=profiles.current()
 return folder..job
 end
 local function run(op)
+if op=='export' then
+log('Exporting to '..base..'data/')
+local ok,err=pcall(export)
+if not ok then log('Export failed. '..tostring(err)) end
+return
+end
 if op=='stop' or engine.busy() then return engine.command(nil,nil,op) end
 owner=identity()
 local sets,decode,file=profiles.read()
@@ -129,7 +313,7 @@ local ok,id=pcall(identity)
 if not ok or owner~=id then engine.command(nil,nil,'stop') return end
 engine.tick()
 end)
-local commands={validate=true,augments=true,gear=true,organize=true,stop=true}
+local commands={export=true,validate=true,augments=true,gear=true,organize=true,stop=true}
 ashita.events.register('command','packcheck_command',function(e)
 if e.blocked then return end
 local args=e.command:args()
@@ -155,7 +339,7 @@ end
 return
 end
 if args[3] or not commands[op] then
-print(chat.header('PackCheck')..' /packcheck validate | augments | gear | organize | stop | help')
+print(chat.header('PackCheck')..' /packcheck validate | augments | gear | organize | export | stop | help')
 return
 end
 local ok,err=pcall(run,op)
