@@ -33,7 +33,6 @@ local game = require('game')
 local wire = require('wire')
 local ipc = require('ipc')
 local clock = ipc.clock
-local legacy_settings = require('legacy_settings')
 
 local function say(message)
 print(chat.header(addon.name):append(chat.color1(1, tostring(message))))
@@ -79,7 +78,7 @@ sub_zone_aliases = {
 
 local defaults = T{
 debug = false,
-send_all_delay = 0.3,                   -- delay (seconds) between each character
+send_all_delay = 0.237,                 -- delay (seconds) between each character
 max_retries = 6,                        -- max retries for loading NPCs.
 retry_delay = 2,                        -- delay (seconds) between retries
 simulated_response_time = 0,            -- response time (seconds) for selecting a single menu item. Note this can happen multiple times per warp.
@@ -95,7 +94,7 @@ command_on_arrival = '',                -- queue this Ashita command on arriving
 target_npc = true,                      -- locally target the warp/subcommand npc.
 simulate_client_lock = false,           -- lock the local client during a warp/subcommand, simulating menu behavior.
 send_all_order_mode = 'melast',         -- order modes: melast, mefirst, alphabetical
-send_all_display = true,
+send_all_display = false,
 chat_log_use = 'log',                   -- log messages to 'log', 'console', or 'none'. If debug is on, it will always log to the chat log
 understood = false,
 favorites = {},
@@ -120,20 +119,9 @@ apollyon = {
 }
 local settings = settings_api.load(defaults)
 
-local function apply_settings(current, name)
+local function apply_settings(current)
 settings = current
 local changed = false
-if not settings.imported_windower_settings and name and name ~= '' then
-local preset = legacy_settings[name:lower()] or legacy_settings['']
-for key, value in pairs(preset) do
-if defaults[key] ~= nil or key == 'version' then
-settings[key] = type(value) == 'table' and T(value):copy(true) or value
-end
-end
-settings.imported_windower_settings = true
-changed = true
-end
-
 local bounds = {
 send_all_delay = {0, 5},
 max_retries = {1, 20},
@@ -151,7 +139,7 @@ end
 
 local logged_in_player = game.player()
 local zoning = not logged_in_player
-apply_settings(settings, logged_in_player and logged_in_player.name)
+apply_settings(settings)
 local current_zone = game.zone()
 local in_limbus_zone = (current_zone == 37 or current_zone == 38)
 local timing = {}
@@ -249,7 +237,7 @@ end
 if logged_in_player then migrate_limbus_chest_order() end
 settings_api.register('settings', 'superwarp_character_settings', function(updated)
 local player = game.player()
-apply_settings(updated, player and player.name)
+apply_settings(updated)
 if player then migrate_limbus_chest_order() end
 end)
 
@@ -1847,10 +1835,8 @@ if not zoning then return end
 local player = game.player()
 if not player then return end
 zoning = false
-if not settings.imported_windower_settings then
-apply_settings(settings, player.name)
+apply_settings(settings)
 migrate_limbus_chest_order()
-end
 end)
 
 ashita.events.register('unload', 'superwarp_unload', function(e)
