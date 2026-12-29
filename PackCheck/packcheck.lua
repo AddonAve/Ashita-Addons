@@ -35,8 +35,7 @@ local settings = settings_api.load(defaults)
 local rows = {
 { '/pc validate', 'Check profile gear and list missing or stored items' },
 { '/pc augments', 'Show matching augments, bags and slots' },
-{ '/pc gear', 'Retrieve required equipment into Inventory' },
-{ '/pc organize', 'Organize Inventory and leave wardrobes untouched' },
+{ '/pc organize', 'Store unlisted gear and retrieve required gear' },
 { '/pc export', 'Export inventory, bag counts and LuAshitacast gear references' },
 { '/pc stop', 'Cancel queued moves' },
 { '/pc help opacity <0-100>', 'Set the background opacity' },
@@ -313,7 +312,7 @@ local ok,id=pcall(identity)
 if not ok or owner~=id then engine.command(nil,nil,'stop') return end
 engine.tick()
 end)
-local commands={export=true,validate=true,augments=true,gear=true,organize=true,stop=true}
+local commands={export=true,validate=true,augments=true,organize=true,stop=true}
 ashita.events.register('command','packcheck_command',function(e)
 if e.blocked then return end
 local args=e.command:args()
@@ -339,7 +338,7 @@ end
 return
 end
 if args[3] or not commands[op] then
-print(chat.header('PackCheck')..' /packcheck validate | augments | gear | organize | export | stop | help')
+print(chat.header('PackCheck')..' /packcheck validate | augments | organize | export | stop | help')
 return
 end
 local ok,err=pcall(run,op)

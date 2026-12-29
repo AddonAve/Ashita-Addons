@@ -29,7 +29,7 @@ for **Packer**, providing automatic augment detection without requiring the nece
 - PackCheck writes `<character>_inventory.csv`, `<character>_bags.csv` and `<character>_gear.lua` to the data folder.
 
 **Inventory Organization**
-- Keeps listed gear in Inventory and retrieves matching names from enabled Satchel, Case and Sack, regardless of augments.
+- Keeps listed gear in Inventory and matches required gear by name and specified augments. Retrieves needed copies from enabled Satchel, Case and Sack only when absent from Inventory and enabled wardrobes. Runs validation afterward when `validateaftergear` is enabled.
 - Sends unlisted Inventory equipment to Satchel, Case, then Sack. Wardrobes are untouched.
 - Skips equipped, locked and stacked items. Respects reserved Inventory slots.
 - Lets you keep specific items in place or protect all equipment in Inventory during organization.
@@ -43,8 +43,7 @@ List commands: /pc help
 | - | - |
 | /pc validate | Check profile gear and list missing or stored items |
 | /pc augments | Show matching augments, bags and slots |
-| /pc gear | Retrieve required equipment into Inventory |
-| /pc organize | Organize Inventory and leave wardrobes untouched |
+| /pc organize | Store unlisted gear and retrieve required gear |
 | /pc export | Export inventory, bag counts and LuAshitacast gear references |
 | /pc stop | Cancel queued moves |
 | /pc help opacity (0-100) | Set the help panel background opacity |
