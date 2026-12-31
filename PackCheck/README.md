@@ -46,6 +46,6 @@ List commands: /pc help
 | /pc augments | Show matching augments, bags and slots |
 | /pc organize | Store unlisted gear and retrieve required gear |
 | /pc export | Export currently equipped gear |
-| /pc export all | Export all items and gear including Mog House storage |
+| /pc export all | Export all items and gear |
 | /pc stop | Cancel queued moves |
 | /pc help opacity (0-100) | Set the help panel background opacity |
