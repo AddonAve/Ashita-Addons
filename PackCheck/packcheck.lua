@@ -34,10 +34,10 @@ help_geometry = T{ x = 256, y = 140, width = 700, height = 320 },
 local settings = settings_api.load(defaults)
 local rows = {
 { '/pc validate', 'Check profile gear and list missing or stored items' },
-{ '/pc augments', 'Show matching augments, bags and slots' },
+{ '/pc augments', 'Show matching augments, bags, and slots' },
 { '/pc organize', 'Store unlisted gear and retrieve required gear' },
 { '/pc export', 'Export currently equipped gear' },
-{ '/pc export all', 'Export all items and gear, including Mog House storage' },
+{ '/pc export all', 'Export all items and gear' },
 { '/pc stop', 'Cancel queued moves' },
 { '/pc help opacity <0-100>', 'Set the background opacity' },
 }
