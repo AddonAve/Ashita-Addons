@@ -1,5 +1,5 @@
-**PackCheck** is an Ashita addon that checks your LuAshitacast job profile, retrieves stored gear, and organizes your Inventory. It serves as a replacement
-for **Packer**, providing automatic augment detection without requiring the necessary `augments.xml` file.
+**PackCheck** is an Ashita addon that checks your LuAshitacast job profile, provides automatic augment detection, retrieves stored gear, and organizes your inventory.
+It serves as a replacement for **Packer** with more features.
 
 # Features
 
@@ -25,13 +25,17 @@ for **Packer**, providing automatic augment detection without requiring the nece
 	+ **Unconfirmed** means PackCheck couldn’t find or verify a matching item.
 
 **Inventory Export**
-- Run `/pc export` after your bags load. No active job profile is required.
-- PackCheck writes `<character>_inventory.csv`, `<character>_bags.csv` and `<character>_gear.lua` to the data folder.
+- Wait for bags to load. Neither command requires an active job profile.
+- `/pc export` writes the current set to `<character>_equipped.lua` only. Skipped items are reported in chat.
+- `/pc export all` scans Inventory, Temporary, Satchel, Sack, Case, Wardrobes 1–8, Mog Safe, Mog Safe 2, Storage and Mog Locker.
+- The full export writes `<character>_inventory.csv` and `<character>_gear.lua` to the data folder.
 
 **Inventory Organization**
-- Keeps listed gear in Inventory and matches required gear by name and specified augments. Retrieves needed copies from enabled Satchel, Case and Sack only when absent from Inventory and enabled wardrobes. Runs validation afterward when `validateaftergear` is enabled.
-- Sends unlisted Inventory equipment to Satchel, Case, then Sack. Wardrobes are untouched.
-- Skips equipped, locked and stacked items. Respects reserved Inventory slots.
+- Keeps listed gear in Inventory and matches required gear by name and specified augments. 
+- Retrieves needed copies from enabled Satchel, Case and Sack only when absent from Inventory and enabled wardrobes.
+	+ Runs validation afterward when `validateaftergear` is enabled.
+- Sends unlisted Inventory equipment to Satchel, Case, then Sack.
+- Skips equipped, locked and stacked items.
 - Lets you keep specific items in place or protect all equipment in Inventory during organization.
 	+ Edit `keepitems` or `protectinventory` in `data\default.xml`.
 
@@ -44,6 +48,7 @@ List commands: /pc help
 | /pc validate | Check profile gear and list missing or stored items |
 | /pc augments | Show matching augments, bags and slots |
 | /pc organize | Store unlisted gear and retrieve required gear |
-| /pc export | Export inventory, bag counts and LuAshitacast gear references |
+| /pc export | Export currently equipped gear |
+| /pc export all | Export all items and gear including Mog House storage |
 | /pc stop | Cancel queued moves |
 | /pc help opacity (0-100) | Set the help panel background opacity |

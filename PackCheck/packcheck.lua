@@ -36,7 +36,8 @@ local rows = {
 { '/pc validate', 'Check profile gear and list missing or stored items' },
 { '/pc augments', 'Show matching augments, bags and slots' },
 { '/pc organize', 'Store unlisted gear and retrieve required gear' },
-{ '/pc export', 'Export inventory, bag counts and LuAshitacast gear references' },
+{ '/pc export', 'Export currently equipped gear' },
+{ '/pc export all', 'Export all items and gear, including Mog House storage' },
 { '/pc stop', 'Cancel queued moves' },
 { '/pc help opacity <0-100>', 'Set the background opacity' },
 }
@@ -110,7 +111,7 @@ end)
 local base=addon.path:gsub('[/\\]+$','')..'/'
 local bags = {[0]='Inventory','Mog Safe','Storage','Temporary','Mog Locker',
 'Mog Satchel','Mog Sack','Mog Case','Wardrobe 1','Mog Safe 2','Wardrobe 2',
-'Wardrobe 3','Wardrobe 4','Wardrobe 5','Wardrobe 6','Wardrobe 7','Wardrobe 8','Recycle Bin'}
+'Wardrobe 3','Wardrobe 4','Wardrobe 5','Wardrobe 6','Wardrobe 7','Wardrobe 8'}
 local function log(s) print(chat.header('PackCheck')..' '..s) end
 
 local function decoder()
@@ -137,8 +138,9 @@ local t = {...}
 for i,v in ipairs(t) do t[i] = '"'..tostring(v):gsub('"','""')..'"' end
 return table.concat(t,',')
 end
-local slots={'Main','Sub','Range','Ammo','Head','Neck','Ear1','Ear2',
-'Body','Hands','Ring1','Ring2','Back','Waist','Legs','Feet'}
+-- Ashita equipment indices and item slot bits use the same zero-based order.
+local slots={'Main','Sub','Range','Ammo','Head','Body','Hands','Legs',
+'Feet','Neck','Waist','Ear1','Ear2','Ring1','Ring2','Back'}
 local function slotName(mask)
 for i,name in ipairs(slots) do
 if math.floor(mask / 2^(i-1)) % 2 == 1 then return name end
@@ -201,7 +203,7 @@ assert(ok,msg)
 assert(closed,err)
 end
 
-local function export()
+local function export(all)
 local mem=AshitaCore:GetMemoryManager()
 local player=mem:GetParty():GetMemberName(0)
 assert(player and player:match('^[A-Za-z]+$'),'Log in and wait for your inventory to load.')
@@ -210,9 +212,11 @@ local ready,decode=pcall(decoder)
 if not ready then log('LuAshitacast decoder unavailable. '..tostring(decode)) end
 local rows={'Container,Slot,ID,Name,Quantity,DecodeStatus,Augments,LuAshitacast,ExtraHex'}
 local lua={'-- Item references by container and slot. Copy the indented equipment line into a profile set.','return {'}
-local report={'Container,SlotsChecked,Occupied,ReadErrors'}
 local unresolved,errors,unavailable=0,0,0
-local function scan(b,i)
+if not all then
+lua[1]='-- Currently equipped gear.'
+end
+local function scan(b,i,equipped)
 local item=inv:GetContainerItem(b,i)
 if not item or item.Id==0 or item.Id==65535 or item.Count==0 then return end
 local r=res:GetItemById(item.Id)
@@ -223,13 +227,15 @@ if not r or name=='' then
 status='Unknown item'
 unresolved=unresolved+1
 elseif (tonumber(r.Slots) or 0)>0 then
-if type(item.Extra)=='string' then
+if all and type(item.Extra)=='string' then
 raw='hex:'..item.Extra:gsub('.',function(c) return string.format('%02X',c:byte()) end)
 end
 local ok,s,t,u=pcall(gear,item,name,decode)
 if ok and u~='' then
-status,stats,ref=s,t,slotName(tonumber(r.Slots))..' = '..u..','
-if b~=17 then
+status,stats,ref=s,t,(equipped or slotName(tonumber(r.Slots)))..' = '..u..','
+if equipped then
+lua[#lua+1]='    '..ref
+else
 lua[#lua+1]=string.format('    ["B%02d_S%02d"] = {\r\n        %s\r\n    }, -- %s, slot %d',b,i,ref,bags[b],i)
 end
 else
@@ -238,25 +244,38 @@ status='Unresolved'
 unresolved=unresolved+1
 end
 end
+if all then
 rows[#rows+1]=csv(bags[b],i,item.Id,name,item.Count,status,stats,ref,raw)
+elseif ref=='' then
+log('Skipped '..equipped..' (item '..item.Id..'): '..status)
 end
-for b=0,17 do
+return true
+end
+if not all then
+for index,slot in ipairs(slots) do
+local entry=inv:GetEquippedItem(index-1)
+local packed=entry and tonumber(entry.Index) or 0
+local b,i=math.floor(packed/256)%256,packed%256
+if i>0 and i<=80 and bags[b] then
+assert(scan(b,i,slot),'Cannot read '..slot..'. Wait for gear to load and retry.')
+end
+end
+else
+for b=0,16 do
 local ok,n=pcall(function() return math.min(80,math.max(0,inv:GetContainerCountMax(b))) end)
 if not ok then
 if b==0 then log('Cannot read bag capacity. '..tostring(n)) end
 n=0
 end
 if n==0 then unavailable=unavailable+1 end
-local before,failed=#rows,0
 for i=1,n do
 local success,err=pcall(scan,b,i)
 if not success then
 if errors==0 then log(tostring(err)) end
 errors=errors+1
-failed=failed+1
 end
 end
-report[#report+1]=csv(bags[b],n,#rows-before,failed)
+end
 end
 local dir=base..'data/'
 local prefix=dir..player
@@ -268,12 +287,18 @@ failures=failures+1
 log('Failed to write '..player..suffix..' - '..tostring(err))
 end
 end
-writeReport('_bags.csv',report)
-if #rows==1 then
+if all and #rows==1 then
 log('No items read. Wait for inventory to load and retry. Previous inventory and gear files were kept.')
 return
 end
 lua[#lua+1]='}'
+if not all then
+writeReport('_equipped.lua',lua)
+if failures==0 then
+log(string.format('%d equipped items exported, %d unresolved. Saved in %s',#lua-3,unresolved,dir))
+end
+return
+end
 writeReport('_inventory.csv',rows)
 if #lua==3 and unresolved>0 then
 log('No gear decoded. Check LuAshitacast. Previous gear file was kept.')
@@ -282,7 +307,7 @@ end
 writeReport('_gear.lua',lua)
 if failures>0 then return end
 log(string.format('%d occupied slots, %d gear references. Saved in %s',#rows-1,#lua-3,dir))
-log(string.format('%d unresolved items, %d slot errors, %d containers with zero capacity. Check %s_bags.csv.',unresolved,errors,unavailable,player))
+log(string.format('%d unresolved items, %d slot errors, %d containers with zero capacity.',unresolved,errors,unavailable))
 end
 
 local engine=dofile(base..'check.lua')
@@ -292,10 +317,10 @@ local function identity()
 local _,job,folder=profiles.current()
 return folder..job
 end
-local function run(op)
+local function run(op,all)
 if op=='export' then
 log('Exporting to '..base..'data/')
-local ok,err=pcall(export)
+local ok,err=pcall(export,all)
 if not ok then log('Export failed. '..tostring(err)) end
 return
 end
@@ -337,10 +362,11 @@ print(chat.header('PackCheck')..' Help background opacity '..n..'%')
 end
 return
 end
-if args[3] or not commands[op] then
-print(chat.header('PackCheck')..' /packcheck validate | augments | organize | export | stop | help')
+local all=op=='export' and (args[3] or ''):lower()=='all'
+if (args[3] and not all) or args[4] or not commands[op] then
+print(chat.header('PackCheck')..' /packcheck validate | augments | organize | export [all] | stop | help')
 return
 end
-local ok,err=pcall(run,op)
+local ok,err=pcall(run,op,all)
 if not ok then print(chat.header('PackCheck')..' '..tostring(err)) end
 end)
