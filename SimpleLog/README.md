@@ -1,6 +1,6 @@
 **Simple Log** is an Ashita addon for combat and message log parsing.
 
-The original Windower addon Battlemod was written by Byrth.
+The original Windower addon BattleMod was written by Byrth.
 
 # Features
 
