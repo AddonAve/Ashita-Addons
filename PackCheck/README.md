@@ -43,7 +43,7 @@ List commands: /pc help
 | Command | Action |
 | - | - |
 | /pc validate | Check profile gear and list missing or stored items |
-| /pc augments | Show matching augments, bags and slots |
+| /pc augments | Show matching augments, bags, and slots |
 | /pc organize | Store unlisted gear and retrieve required gear |
 | /pc export | Export currently equipped gear |
 | /pc export all | Export all items and gear |
