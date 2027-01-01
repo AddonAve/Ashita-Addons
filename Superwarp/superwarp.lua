@@ -24,6 +24,303 @@ addon.author = 'Created by Akaden, ported by Addon Ave'
 addon.version = '1.1.3'
 
 require('common')
+
+local HelpXML=(function()
+
+-- XML transactions are local to this runtime. Never replace global io functions.
+local ffi = require('ffi')
+local windows = ffi.os == 'Windows'
+if windows then
+ffi.cdef[[
+void* __stdcall CreateMutexA(void*,int,const char*);
+unsigned long __stdcall WaitForSingleObject(void*,unsigned long);
+int __stdcall ReleaseMutex(void*);
+int __stdcall CloseHandle(void*);
+int __stdcall MoveFileExA(const char*,const char*,unsigned long);
+unsigned long __stdcall GetCurrentProcessId(void);
+void __stdcall Sleep(unsigned long);
+]]
+else
+ffi.cdef[[int open(const char*,int,...); int flock(int,int); int close(int);
+int usleep(unsigned int); int getpid(void);]]
+end
+local C = ffi.C
+local pid = tonumber(windows and C.GetCurrentProcessId() or C.getpid())
+local G = {}
+local function wait(i)
+local ms = 14 * 2^(i-1) + (pid * 17 + i * 7) % 29
+if windows then C.Sleep(ms) else C.usleep(ms * 1000) end
+end
+local function locked(fn,path)
+local release
+if windows then
+local h = C.CreateMutexA(nil,0,'Local\\CommandLogicAshitaXmlV1')
+if h == nil then return nil,'Cannot create XML lock' end
+local r = C.WaitForSingleObject(h,4000)
+if r ~= 0 and r ~= 128 then C.CloseHandle(h) return nil,'XML lock busy' end
+release = function() C.ReleaseMutex(h) C.CloseHandle(h) end
+else
+local key=0
+for i=1,#path do key=(key*31+path:byte(i))%2147483647 end
+local fd = C.open('/tmp/commandlogic-ashita-xml-'..key..'.lock',66,ffi.new('int',384))
+if fd < 0 then return nil,'Cannot open XML lock' end
+if C.flock(fd,2) ~= 0 then C.close(fd) return nil,'XML lock busy' end
+release = function() C.close(fd) end
+end
+local ok,a,b,c = pcall(fn)
+release()
+if not ok then return nil,a end
+return a,b,c
+end
+local function text_ok(s)
+if s:find(']]>',1,true) then return false end
+local rest = s:gsub('&(#?[%w]+);',function(k)
+if k=='lt' or k=='gt' or k=='amp' or k=='apos' or k=='quot' then return '' end
+local n = tonumber(k:match('^#(%d+)$') or '',10) or tonumber(k:match('^#x(%x+)$') or '',16)
+if n and (n==9 or n==10 or n==13 or n>=32 and n<=0x10ffff and
+(n<0xd800 or n>0xdfff) and n~=65534 and n~=65535) then return '' end
+end)
+return not rest:find('&',1,true)
+end
+-- Settings use one root. Do not interpret DTDs or resolve external entities.
+function G.valid(s,check)
+if type(s)~='string' or s:find('[%z\1-\8\11\12\14-\31]') then return false end
+s=s:gsub('^\239\187\191','')
+local stack,root,i,section={},false,1,false
+while i<=#s do
+local a=s:find('<',i,true) or #s+1
+local t=s:sub(i,a-1)
+if (#stack<=1 and t:find('%S')) or not text_ok(t) then return false end
+if a>#s then break end
+if s:sub(a,a+3)=='<!--' then
+local b=s:find('--',a+4,true)
+if not b or s:sub(b+2,b+2)~='>' then return false end
+i=b+3
+elseif s:sub(a,a+8)=='<![CDATA[' then
+local b=s:find(']]>',a+9,true)
+if not b or #stack==0 then return false end
+i=b+3
+elseif s:sub(a,a+1)=='<?' then
+local b=s:find('?>',a+2,true)
+if not b then return false end
+local h=s:sub(a+2,b-1)
+if not h:match('^[%a_]') then return false end
+if h:lower():match('^xml%f[%W]') and (a~=1 or not h:match([[^xml%s+version%s*=%s*(['"])1%.[01]%1]])) then return false end
+i=b+2
+else
+local _,b,closing,name=s:find('^<(/?)([%a_][%w_.:-]*)',a)
+if not b then return false end
+local j=b+1
+local attrs={}
+while true do
+local _,e=s:find('^%s*',j)
+if s:sub(e+1,e+1)=='>' or s:sub(e+1,e+2)=='/>' then j=e+1 break end
+local _,f,k,q=s:find([[^%s+([%a_][%w_.:-]*)%s*=%s*(['"])]],j)
+if closing=='/' or not f or attrs[k] then return false end
+attrs[k]=true
+local stop=s:find(q,f+1,true)
+if not stop then return false end
+local value=s:sub(f+1,stop-1)
+if value:find('<',1,true) or not text_ok(value) then return false end
+j=stop+1
+end
+local empty=s:sub(j,j)=='/'
+if closing=='/' then
+if empty or stack[#stack]~=name then return false end
+stack[#stack]=nil
+else
+if #stack==0 then
+if root or name~='settings' then return false end
+root=true
+end
+if #stack==1 then section=true end
+if not empty then stack[#stack+1]=name end
+end
+i=j+(empty and 2 or 1)
+end
+end
+if not root or not section or #stack>0 then return false end
+if check then local ok,r=pcall(check,s) return ok and not not r end
+return true
+end
+local function raw(path)
+local f,err,code=io.open(path,'rb')
+if not f then return nil,err,code end
+local length=f:seek('end')
+if not length or not f:seek('set',0) then f:close() return nil,'Cannot size '..path end
+local s,msg=f:read('*a')
+local ok,why=f:close()
+if not ok or not s then return nil,msg or why or 'Read failed' end
+if #s~=length then return nil,'Short read: '..path end
+return s
+end
+local function inspect(path,check)
+for i=1,5 do
+local s,err,code=raw(path)
+if code==2 then
+-- A disappearing file can be a replacement in progress.
+if i==1 and not path:match('%.backup$') then
+wait(1)
+s,err,code=raw(path)
+end
+if code==2 then return nil,false end
+end
+if s and G.valid(s,check) then return s,true end
+if i==5 then
+if not s then error(err or 'Settings unavailable') end
+return s,false
+end
+wait(i)
+end
+end
+local seq=0
+local function unique(path)
+seq=seq+1
+return path..'.'..os.time()..'.'..pid..'.'..seq..'.'..tostring({}):gsub('%W','')
+end
+local function install(path,s)
+local tmp=unique(path)..'.tmp'
+local f=assert(io.open(tmp,'wb'))
+local wrote,why=f:write(s)
+local closed,why2=f:close()
+if not wrote or not closed or raw(tmp)~=s then
+os.remove(tmp) error(why or why2 or 'Staged XML verification failed')
+end
+for i=1,5 do
+if windows then
+if C.MoveFileExA(tmp,path,9)~=0 then return true end
+elseif os.rename(tmp,path) then return true end
+if i<5 then wait(i) end
+end
+os.remove(tmp) error('Cannot replace '..path)
+end
+local function preserve(path,s)
+if s and #s>0 then install(unique(path..'.corrupt'),s) end
+end
+function G.read(path,seed,check)
+return locked(function()
+local old,good=inspect(path,check)
+local bak=path..'.backup'
+local saved,usable=inspect(bak,check)
+if good then
+if not usable then preserve(bak,saved) install(bak,old) end
+return old
+end
+local data
+if usable then data=saved end
+if not data and seed then data=type(seed)=='function' and seed() or seed end
+if not data then return nil,'No valid XML',2 end
+assert(G.valid(data,check),'Invalid XML defaults for '..path)
+preserve(path,old)
+if not usable then preserve(bak,saved) install(bak,data) end
+install(path,data)
+return data
+end,path)
+end
+function G.write(path,s,expected,check)
+if not G.valid(s,check) then return nil,'Rejected invalid XML for '..path end
+return locked(function()
+local primary=path:match('^(.-%.xml)%.backup$')
+if primary then
+local current,good=inspect(primary,check)
+if not good or current~=s then return nil,'Backup source changed or invalid' end
+local old,valid=inspect(path,check)
+if not valid then preserve(path,old) end
+if old~=s then install(path,s) end
+return true
+end
+local old,good=inspect(path,check)
+if expected and old~=expected and s~=old then return nil,'Settings changed on another client' end
+local bak=path..'.backup'
+local saved,usable=inspect(bak,check)
+if not good then
+preserve(path,old)
+if usable and s~=saved then install(path,saved) return nil,'Backup restored. Reload before saving.' end
+end
+if not usable then preserve(bak,saved) end
+local previous=good and old or s
+if saved~=previous then install(bak,previous) end
+if old~=s then install(path,s) end
+return true
+end,path)
+end
+function G.defaults(values)
+local out={'<settings>','    <global>'}
+local function emit(tbl,indent)
+local keys={}
+for k in pairs(tbl) do
+if type(k)=='string' and k:match('^[%a_][%w_.-]*$') and type(tbl[k])~='function' then keys[#keys+1]=k end
+end
+table.sort(keys)
+for _,k in ipairs(keys) do
+local v=tbl[k]
+local start=indent..'<'..k..'>'
+local finish='</'..k..'>'
+if type(v)=='table' and next(v) then
+out[#out+1]=start
+emit(v,indent..'    ')
+out[#out+1]=indent..finish
+else
+local t=type(v)=='table' and '' or tostring(v)
+out[#out+1]=start..t:gsub('&','&amp;'):gsub('<','&lt;'):gsub('>','&gt;')..finish
+end
+end
+end
+emit(values,'        ')
+return table.concat(out,'\n')..'\n    </global>\n</settings>'
+end
+local dir=addon.path:gsub('[/\\]+$','')..'/data/'
+if not ashita.fs.exists(dir) then (ashita.fs.create_dir or ashita.fs.create_directory)(dir) end
+local path=dir..'help-panel.xml'
+local base={font='Arial',size=9,x=256,y=140,width=700,height=320,help_opacity=50}
+local function valid(xml) return xml:match('<global%s*>.-</global>') end
+local function sync(changes)
+for i=1,4 do
+local original=assert(G.read(path,function() return G.defaults(base) end,valid))
+local values={}
+local updated=original:gsub('(<global%s*>)(.-)(</global>)',function(open,body,close)
+for k,default in pairs(base) do
+local pattern='<'..k..'>(.-)</'..k..'>'
+local old=body:match(pattern)
+local value=changes and changes[k]
+if value==nil then value=k=='font' and old or tonumber(old) end
+if value==nil or value=='' then value=default end
+values[k]=value
+if not old then body='\n        <'..k..'>'..value..'</'..k..'>'..body
+elseif tostring(value)~=old then body=body:gsub(pattern,function() return '<'..k..'>'..value..'</'..k..'>' end,1) end
+end
+return open..body..close
+end,1)
+updated=updated:gsub('%s+$','')
+if updated==original then return values end
+local ok,why=G.write(path,updated,original,valid)
+if ok then return values end
+if why~='Settings changed on another client' then error(why) end
+end
+error('Help settings changed repeatedly')
+end
+local M={}
+function M.load()
+local p,o=M.read()
+p.opacity=o
+return p
+end
+function M.read()
+local ok,v=pcall(sync)
+if not ok then print(tostring(v)) v=base end
+return {x=v.x,y=v.y,width=v.width,height=v.height},v.help_opacity
+end
+function M.opacity() local _,o=M.read() return o end
+function M.save(pos,opacity)
+local t={help_opacity=opacity}
+if pos then t.x,t.y,t.width,t.height=pos.x,pos.y,pos.width,pos.height end
+local ok,err=pcall(sync,t)
+if not ok then print(tostring(err)) end
+return ok
+end
+return M
+end)()
+
 local settings_api = require('settings')
 local chat = require('chat')
 local struct = require('struct')
@@ -100,14 +397,6 @@ understood = false,
 favorites = {},
 shortcuts = {},
 hp_legacy_defaults = true,
-limbus_chests = {
-temenos = {
-["N7"] = 1,["W7"] = 2,["E7"] = 3,["C4"] = 4
-},
-apollyon = {
-["NW5"] = 1,["SW4"] = 2,["NE5"] = 3,["SE4"] = 4
-}
-},
 limbus_chest_order = {
 temenos = {
 ["N4"] = 1,["W4"] = 2,["E4"] = 3,["C3"] = 4
@@ -200,45 +489,8 @@ end
 settings_api.save()
 end
 
-local function migrate_limbus_chest_order()
--- Already migrated
-if settings.version == 2 then
-return
-end
-
-local old = settings.limbus_chests or {}
-
-settings.limbus_chest_order = {
-apollyon = {},
-temenos = {},
-}
--- Preserve Apollyon order
-if old.apollyon then
-settings.limbus_chest_order.apollyon = {
-["NW5"] = old.apollyon.NW5 or 4,
-["SW4"] = old.apollyon.SW4 or 3,
-["NE5"] = old.apollyon.NE5 or 2,
-["SE4"] = old.apollyon.SE4 or 1,
-}
-end
--- Preserve Temenos order (old -> new floor names)
-if old.temenos then
-settings.limbus_chest_order.temenos = {
-["N4"] = old.temenos.N7 or old.temenos.N4 or 4,
-["W4"] = old.temenos.W7 or old.temenos.W4 or 3,
-["E4"] = old.temenos.E7 or old.temenos.E4 or 2,
-["C3"] = old.temenos.C4 or old.temenos.C3 or 1,
-}
-end
-settings.version = 2
-settings_api.save()
-end
--- Handle one time table conversion for new temenos floor format.
-if logged_in_player then migrate_limbus_chest_order() end
 settings_api.register('settings', 'superwarp_character_settings', function(updated)
-local player = game.player()
 apply_settings(updated)
-if player then migrate_limbus_chest_order() end
 end)
 
 local function set_chest_order(data)
@@ -876,16 +1128,16 @@ local zone = game.zone()
 local zone_target = args:concat(' ')
 -- Default named destinations to point 1 before map-specific defaults run.
 if zone_target ~= '' and not sub_zone_target and not map.auto_select_zone and map.warpdata then
-    local shortcuts = settings.shortcuts and settings.shortcuts[key]
-    local shortcut = shortcuts and shortcuts[zone_target]
-    if not shortcut or shortcut.sub_zone == nil then
-        local name = shortcut and shortcut.zone or zone_target
-        local match = fmatch(name, get_keys(map.warpdata))
-        local points = map.warpdata[match]
-        if type(points) == 'table' and points['1'] then
-            sub_zone_target = '1'
-        end
-    end
+local shortcuts = settings.shortcuts and settings.shortcuts[key]
+local shortcut = shortcuts and shortcuts[zone_target]
+if not shortcut or shortcut.sub_zone == nil then
+local name = shortcut and shortcut.zone or zone_target
+local match = fmatch(name, get_keys(map.warpdata))
+local points = map.warpdata[match]
+if type(points) == 'table' and points['1'] then
+sub_zone_target = '1'
+end
+end
 end
 if zone_target == '' then
 zone_target = game.zone_name(zone)
@@ -1160,6 +1412,171 @@ warp_listener()
 received_warp_command(short_name, genArgs)
 end
 
+--------------------------------------------------------------------------------
+-- Help panel
+--------------------------------------------------------------------------------
+
+local showHelp = (function()
+local imgui=require('imgui')
+local help_commands={
+{'/sw','Choose a warp based on the nearby NPC'},
+{'/sw (destination)','Use the nearest warp system, for example /sw rab'},
+{'/sw p | /sw a','Use the nearby warp for your party or all local characters'},
+{'/hp party (zone) [number]','Put party or p before a destination for party members'},
+{'/hp all (zone) [number]','Use all, a or @all for all local characters'},
+{'/sw cancel [all/party]','Cancel a pending warp'},
+{'/sw reset [all/party]','Clear a menu lock'},
+{'/sw display','Toggle the group warp display'},
+{'/sw missing','List missing destinations where supported'},
+{'/sw hpdefaults','Switch between the original and new home point defaults'},
+{'/sw chest [tower]','Show the next Limbus chest or record the specified tower'},
+{'/sw sync','Share your Limbus chest order with other local characters'},
+{'/sw debug','Toggle debug logging'},
+{'/sw understood','Hide startup messages'},
+{'/ab | /aa','Abyssea'},
+{'/ab conflux number','warp to a designated conflux in your current abyssea zone'},
+{'/ab enter','enter the abyssea zone corresponding to the entrance zone'},
+{'/ab exit','exit the abyssea zone'},
+{'/ca | /cn','Campaign'},
+{'/ca zone name','warp to a designated [S] zone via a Campaign Arbiter in a [S] city'},
+{'/ca return','return to your [S] home nation. via any [S] 2 initial field NPC i.e. Amaliya, C.A'},
+{'/ca port','teleport to the other side of [S] Cavernous Maws'},
+{'/ew | /ea','Escha'},
+{'/ew portal number','warp to a designated portal in your current escha zone'},
+{'/ew enter','enter the eschan zone corresponding to the entrance zone'},
+{'/ew domain','get Elvorseal if needed and warp to the domain invasion arena'},
+{'/ew domain return','return Elvorseal'},
+{'/ew exit','leave escha'},
+{'/mg','Mog Garden'},
+{'/mg zone','Enter Mog Garden from Eastern/Western Adoulin or Mog Dinghy in a Port zone or exit Mog Garden from Mog Dinghy'},
+{'/hp | /ho','Homepoints'},
+{'/hp zone name [homepoint_number]','warp to a designated homepoint'},
+{'/hp set','set the closest homepoint as your return homepoint'},
+{'/in | /inc','Incursion'},
+{'/in [boss name]','warp to a designated boss chamber, i.e. /in ymmr'},
+{'/li | /te | /ap','Limbus'},
+{'/li (tower and floor)','warp to a designated tower and floor in limbus. '},
+{'/li next','warp to the first uncompleted floor in sequence, if this is in another tower, will warp to the entrance'},
+{'/li random','Prioritize floors with missing data, then complete the current tower'},
+{'/li port','Advance one floor or return to the entrance from the last floor'},
+{'/li back','Return to the previous floor or the tower entrance'},
+{'/li enter','enter apollyon. '},
+{'/li exit','exit apollyon'},
+{'/od | /ody','Odyssey'},
+{'/od (1-3)','warp between translocators in odyssey'},
+{'/od port','warp to the other side of Veridical Confluxes'},
+{'/od exit','Exit Odyssey'},
+{'/po | /ps','Portals'},
+{'/po staging point','warp to a designated staging point'},
+{'/po return','Return to Whitegate from the staging point'},
+{'/po assault','Head to your current assault tag location'},
+{'/pwp | /pw','Proto-Waypoints'},
+{'/pwp zone name','warp to a designated geomagnetic fount'},
+{'/so | /se','Sortie'},
+{'/so (s/a/b/c/d or 0-4)','warp to a designated Device in Sortie. (Use only with devices)'},
+{'/so port','warp to the other side of any bitzer or gadget. '},
+{'/so normal','set Aminon difficulty to normal and warp into his chamber. '},
+{'/so hard','set Aminon difficulty to hard and warp into his chamber. '},
+{'/so repop','Rematerialize monsters at a device or downstairs bitzer. '},
+{'/spd','Spacial Displacements'},
+{'/spd enter','Enter Monarch Linn from #B01'},
+{'/sg | /sur','Survival Guides'},
+{'/sg zone name','warp to a designated survival guide'},
+{'/un | /uy','Unity'},
+{'/un zone name','warp to a designated unity zone'},
+{'/vw | /vo','Voidwatch'},
+{'/vw zone name','warp to a designated voidwatch zone'},
+{'/we | /woe','Walk Of Echoes'},
+{'/woe enter','Enter battlefields inside Walk Of Echoes'},
+{'/woe exit','Leave battlefields inside Walk Of Echoes'},
+{'/woe zone','Zone into or out of the Walk Of Echoes zone (Blank Veridical Conflux)'},
+{'/wp | /wa','Waypoints'},
+{'/wp zone name [waypoint number]','warp to a designated waypoint'},
+{'/sw help opacity (0-100)','Set the panel background opacity'},
+}
+local panel=HelpXML.load()
+local help_open={false}
+local restore_help_geometry,help_geometry_dirty,expanded_help_height=true,false,panel.height
+local function save_help_geometry()
+if help_geometry_dirty and HelpXML.save(panel) then help_geometry_dirty=false end
+end
+local function drawHelp()
+if not help_open[1] then return end
+
+local geometry = panel
+if restore_help_geometry then
+imgui.SetNextWindowPos({ geometry.x, geometry.y }, ImGuiCond_Always)
+imgui.SetNextWindowSize({ geometry.width, geometry.height }, ImGuiCond_Always)
+expanded_help_height = geometry.height
+restore_help_geometry = false
+end
+
+imgui.PushStyleColor(ImGuiCol_WindowBg, { 24 / 255, 24 / 255, 24 / 255, (tonumber(panel.opacity) or 50) / 100 })
+local title_color = { 193 / 255, 77 / 255, 60 / 255, 1 }
+imgui.PushStyleColor(ImGuiCol_TitleBg, title_color)
+imgui.PushStyleColor(ImGuiCol_TitleBgActive, title_color)
+imgui.PushStyleColor(ImGuiCol_TitleBgCollapsed, title_color)
+imgui.PushStyleColor(ImGuiCol_ResizeGrip, title_color)
+imgui.PushStyleColor(ImGuiCol_ScrollbarGrab, title_color)
+
+-- Help panel collapse
+-- ImGui supplies the title-bar collapse control and reports the collapsed body.
+-- Help panel close
+-- Passing the open flag supplies the title-bar close control.
+local expanded = imgui.Begin('Superwarp Commands###superwarp_help', help_open, ImGuiWindowFlags_NoSavedSettings)
+local x, y = imgui.GetWindowPos()
+local width, height = imgui.GetWindowSize()
+if expanded then
+expanded_help_height = height
+imgui.Columns(2, 'superwarp_help_commands', true)
+for _, row in ipairs(help_commands) do
+imgui.TextWrapped(row[1])
+imgui.NextColumn()
+imgui.TextWrapped(row[2])
+imgui.NextColumn()
+end
+imgui.Columns(1)
+end
+imgui.End()
+imgui.PopStyleColor(6)
+
+if geometry.x ~= x or geometry.y ~= y or geometry.width ~= width
+or geometry.height ~= expanded_help_height then
+geometry.x, geometry.y = x, y
+geometry.width, geometry.height = width, expanded_help_height
+help_geometry_dirty = true
+end
+if not help_open[1] or not imgui.IsMouseDown(0) then save_help_geometry() end
+end
+
+
+ashita.events.register('d3d_present','superwarp_help_draw',function()
+if zoning and help_open[1] then
+save_help_geometry()
+help_open[1]=false
+end
+drawHelp()
+end)
+ashita.events.register('unload','superwarp_help_save',save_help_geometry)
+return function(args)
+if #args==0 then
+save_help_geometry()
+help_open[1]=not help_open[1]
+if help_open[1] then panel=HelpXML.load() end
+restore_help_geometry=true
+return
+end
+local n=tonumber(args[2])
+if #args~=2 or args[1]:lower()~='opacity' or not n or n<0 or n>100 or n~=math.floor(n) then
+return say('Usage /sw help opacity (0-100)')
+end
+if HelpXML.save(nil,n) then
+panel.opacity=n
+say(('Help background opacity: %d%%'):format(n))
+end
+end
+end)()
+
 local function handle_command(args)
 local genArgs = args:copy()
 local cmd = args[1] and args[1]:lower()
@@ -1244,23 +1661,7 @@ log('Sendall readout is now ON.')
 end
 settings_api.save()
 elseif cmd == 'help' then
-say('\n| READ ME |\n[New!] You may now use "/sw" for all maps with no extra command prefix. i.e. /sw port, or /sw rab to go to Rabao #1')
-say('[New!] Superwarp (smartcommand) - You may now use just /sw with no command for all warps that do not require a destination to be specified. i.e. enter and exit commands for abyssea, escha zones and apollyon, domain invasion enter, next command in limbus, port in odyssey and sortie, runic portal assault and return, campaign npcs return and Cavernous Maw port, all 4 Walk Of Echoes commands. It can also be used to go to the default destination in cases that call for specification. "/sw p" to use the smart command with all party members, or "a" for all. Use with confidence. Layers of failsafes are in place.')
-say('\nUse [all/a/@all/party/p] after the command prefix and before the destination to warp all characters or all party/alliance members. (/li p next)\nYou may still use [warp] if you learned to include it or still have macros written this way. (sw hp warp eastern adoulin 1) (Legacy support)\n-----------------------------')
-local keys = {}
-for key in pairs(maps) do
-table.insert(keys, key)
-end
-
-table.sort(keys)  -- alphabetical sort
-
-for _, key in ipairs(keys) do
-local map = maps[key]
-say(map.help_text)
-end
-say('| Superwarp |\nsw cancel -- Cancels pending warp command.\nsw reset -- Attempts to clear menu lock.\nsw sync -- Instantly synchronizes all characters Limbus chest tracking order with the character the command is executed from.\nsw chest (tower) / chest -- Manually updates chest tracking with the tower you input after the chest command. i.e. /sw chest se; If no argument is provided will display the next chest open location within limbus. i.e. /sw chest\nsw hpdefaults -- Toggles homepoint default destinations between Legacy and New.\nsw display -- Toggles all / party warp display.\nsw missing -- Display destinations you are missing from the nearest warp system if applicable.\n-----------------------------')
-say('Use [all/a/@all/party/p] after the command prefix and before the destination to warp all characters or all party/alliance members. (/li p next)\nYou may still use [warp] if you learned to include it or still have macros written this way. (sw hp warp eastern adoulin 1) (Legacy support)\n\n[New!] You may now use "/sw" for all maps with no extra command prefix. i.e. /sw port , or /sw rab to go to Rabao #1')
-say('[New!] Superwarp (smartcommand) - You may now use just /sw with no command for all warps that do not require a destination to be specified. i.e. enter and exit commands for abyssea, escha zones and apollyon, domain invasion enter, next command in limbus, port in odyssey and sortie, runic portal assault and return, campaign npcs return and Cavernous Maw port, all 4 Walk Of Echoes commands. It can also be used to go to the default destination in cases that call for specification. "/sw p" to use the smart command with all party members, or "a" for all. Use with confidence. Layers of failsafes are in place.')
+return showHelp(args)
 elseif current_activity ~= nil then
 log('Superwarp is currently busy. To cancel the last request try "/sw cancel"')
 return
@@ -1679,7 +2080,7 @@ local validation_message = nil
 if map.validate then validation_message = map.validate(p["Menu ID"], zone, current_activity, p, settings) end
 if validation_message ~= nil then
 log("WARNING: "..validation_message.." Canceling action.")
-------------------Warp Confirm----------------------
+-- Warp Confirm
 local player = game.player()
 if player and player.name == warp_sender then
 confirm_msg = 'All warps finished.'
@@ -1687,7 +2088,6 @@ warp_listener(true, player.name)
 elseif player and current_warp_id then
 ipc.send('confirm '..current_warp_id..' '..player.name)
 end
----------------------------------------------
 last_activity = current_activity
 state.loop_count = 0
 current_activity = nil
@@ -1836,7 +2236,6 @@ local player = game.player()
 if not player then return end
 zoning = false
 apply_settings(settings)
-migrate_limbus_chest_order()
 end)
 
 ashita.events.register('unload', 'superwarp_unload', function(e)
