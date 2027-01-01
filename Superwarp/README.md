@@ -6,7 +6,7 @@ The original Windower addon was written by Akaden.
 # General and group commands
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /sw | Use the nearby warp system’s default action. |
 | /sw (destination) | Choose a destination through the nearest warp system. Try /sw rab for Rabao. |
 | /sw p or /sw a | Use /sw p for your party or /sw a for all local characters. |
@@ -27,7 +27,7 @@ The original Windower addon was written by Akaden.
 /ab or /aa
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /ab conflux number | Travel to a numbered conflux in your current Abyssea zone. Example — /ab 3. |
 | /ab enter | Enter the Abyssea zone linked to the nearby entrance. |
 | /ab exit | Leave Abyssea. |
@@ -37,7 +37,7 @@ The original Windower addon was written by Akaden.
 /ca or /cn
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /ca zone name | Travel to a Shadowreign zone from a Campaign Arbiter in a past city. |
 | /ca return | Return to your past home nation through a Campaign field NPC. |
 | /ca port | Cross a Cavernous Maw. |
@@ -47,7 +47,7 @@ The original Windower addon was written by Akaden.
 /ew or /ea
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /ew portal number | Travel to a numbered portal in the current zone. Example — /ew 4. |
 | /ew enter | Enter the Escha zone linked to the nearby entrance. |
 | /ew domain | Obtain Elvorseal if needed and travel to the Domain Invasion arena. |
@@ -59,7 +59,7 @@ The original Windower addon was written by Akaden.
 /mg
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /mg zone | Enter from Eastern or Western Adoulin or a port’s Mog Dinghy. Use the dinghy inside to leave. |
 
 # Home Points
@@ -67,7 +67,7 @@ The original Windower addon was written by Akaden.
 /hp or /ho
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /hp zone name [homepoint_number] | Travel to a home point. Include the number to choose a specific one. |
 | /hp set | Set the nearest home point as your return point. |
 
@@ -76,7 +76,7 @@ The original Windower addon was written by Akaden.
 /in or /inc
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /in [boss name] | Travel to a boss chamber. Example — /in ymmr. |
 
 # Limbus
@@ -84,7 +84,7 @@ The original Windower addon was written by Akaden.
 /li or /te or /ap
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /li (tower and floor) | Specify a tower and floor. Example — /li nw1. |
 | /li next | Go to the first unfinished floor in sequence. If it is in another tower, return to the entrance. |
 | /li random | Prioritize floors with missing data, then finish the current tower. |
@@ -98,7 +98,7 @@ The original Windower addon was written by Akaden.
 /od or /ody
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /od (1-3) | Travel to translocator 1, 2, or 3. Example — /od 2. |
 | /od port | Cross a Veridical Conflux. |
 | /od exit | Leave Odyssey. |
@@ -108,7 +108,7 @@ The original Windower addon was written by Akaden.
 /po or /ps
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /po staging point | Travel to a Runic Portal staging point. |
 | /po return | Return to Whitegate from a staging point. |
 | /po assault | Travel to the staging point for your current Assault tag. |
@@ -118,7 +118,7 @@ The original Windower addon was written by Akaden.
 /pwp or /pw
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /pwp zone name | Travel to a geomagnetic fount in the specified zone. |
 
 # Sortie
@@ -126,7 +126,7 @@ The original Windower addon was written by Akaden.
 /so or /se
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /so (s/a/b/c/d or 0-4) | Use a Device to travel to the starting point or area A–D. Example — /so b. |
 | /so port | Cross a Bitzer or Gadget. |
 | /so normal | Set Aminon to normal difficulty and enter the chamber. |
@@ -138,7 +138,7 @@ The original Windower addon was written by Akaden.
 /spd
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /spd enter | Enter Monarch Linn from Riverne – Site #B01. |
 
 # Survival Guides
@@ -146,7 +146,7 @@ The original Windower addon was written by Akaden.
 /sg or /sur
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /sg zone name | Travel to the Survival Guide in the specified zone. |
 
 # Unity
@@ -154,7 +154,7 @@ The original Windower addon was written by Akaden.
 /un or /uy
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /un zone name | Travel to the specified zone through a Unity NPC. |
 
 # Voidwatch
@@ -162,7 +162,7 @@ The original Windower addon was written by Akaden.
 /vw or /vo
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /vw zone name | Travel to the specified zone through a Voidwatch NPC. |
 
 # Walk of Echoes
@@ -170,7 +170,7 @@ The original Windower addon was written by Akaden.
 /we or /woe
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /woe enter | Enter a battlefield inside Walk of Echoes. |
 | /woe exit | Leave a battlefield. |
 | /woe zone | Use the blank Veridical Conflux to enter or leave Walk of Echoes. |
@@ -180,13 +180,13 @@ The original Windower addon was written by Akaden.
 /wp or /wa
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /wp zone name [waypoint number] | Travel to a waypoint. Add a number to select a specific waypoint in the zone. |
 
 # Help panel
 
 | Command | Action |
-| --- | --- |
+| - | - |
 | /sw help opacity (0-100) | Set the help panel background opacity. Use /sw help opacity 50 for a half-transparent background. |
 
 # Travel tips
