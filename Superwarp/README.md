@@ -191,12 +191,12 @@ The original Windower addon was written by Akaden.
 
 # Travel tips
 
-1. **Destination names** — Matching ignores spaces and punctuation. For example, southernsand can match Southern San d’Oria.
+1.	Destination names — Matching ignores spaces and punctuation. For example, southernsand can match Southern San d’Oria.
 	Include the destination number when the choice matters.
-2. **Group travel** — Put party or p before the destination or action for local party members. Use all, a, or @all for all local characters running Superwarp.
+2.	Group travel — Put party or p before the destination or action for local party members. Use all, a, or @all for all local characters running Superwarp.
 	For example, /li p next advances your party in Limbus.
-3. **Same-zone travel** — Some trips within a zone skip the normal fade. The enable_same_zone_teleport option controls this where the warp system allows it.
-4. **If a warp stalls** — Check your distance from the NPC, destination unlocks, and currency. Use /sw cancel to stop retries. If the menu stays locked, try /sw reset.
+3.	Same-zone travel — Some trips within a zone skip the normal fade. The enable_same_zone_teleport option controls this where the warp system allows it.
+4.	If a warp stalls — Check your distance from the NPC, destination unlocks, and currency. Use /sw cancel to stop retries. If the menu stays locked, try /sw reset.
 
 # Credits
 
